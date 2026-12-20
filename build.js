@@ -376,9 +376,9 @@ const GUIDES = [
 <p>Mixture-of-experts (MoE) models are a special case. Only a few "experts" run for each token, so they are <i>fast</i>, but all of their weights still have to fit in memory.</p>
 <h2>What fits on what</h2>
 <div class="table-wrap"><table><thead><tr><th>Your hardware</th><th>Good fits</th></tr></thead><tbody>
-<tr><td>Any recent laptop (8–16 GB)</td><td><a href="/models/smollm3-3b/">SmolLM3 3B</a>, <a href="/models/gpt-oss-20b/">gpt-oss-20b</a> (16 GB), small Qwen3 and Gemma 3 sizes</td></tr>
+<tr><td>Any recent laptop (8–16 GB)</td><td><a href="/models/smollm3-3b/">SmolLM3 3B</a>, <a href="/models/gpt-oss/">gpt-oss-20b</a> (16 GB), small Qwen3 and Gemma 3 sizes</td></tr>
 <tr><td>Gaming GPU (24 GB) or Mac with 32 GB+</td><td><a href="/models/mistral-small-3-1/">Mistral Small 3.1</a>, <a href="/models/gemma-3-27b/">Gemma 3 27B</a>, <a href="/models/phi-4/">Phi-4</a></td></tr>
-<tr><td>Single 80 GB data-centre GPU</td><td><a href="/models/gpt-oss-120b/">gpt-oss-120b</a>, <a href="/models/llama-4-scout/">Llama 4 Scout</a> (quantised)</td></tr>
+<tr><td>Single 80 GB data-centre GPU</td><td><a href="/models/gpt-oss/">gpt-oss-120b</a>, <a href="/models/llama-4/">Llama 4 Scout</a> (quantised)</td></tr>
 <tr><td>Multi-GPU server</td><td><a href="/models/deepseek-r1/">DeepSeek-R1</a>, <a href="/models/kimi-k2/">Kimi K2</a>, <a href="/models/qwen3-235b-a22b/">Qwen3-235B</a></td></tr>
 </tbody></table></div>
 <h2>Easiest tools to start with</h2>
@@ -403,11 +403,11 @@ const GUIDES = [
     body: () => `
 <p>There are hundreds of models and new ones every week. Instead of chasing leaderboards, work through these six questions.</p>
 <h2>1. How hard is the task?</h2>
-<p>Complex reasoning, long agentic tasks and tricky code favour top frontier models such as <a href="/models/claude-opus-5-5/">Claude Opus 5.5</a> or <a href="/models/claude-fable-5-2/">Claude Fable 5.2</a>. Simple classification or extraction runs fine on small, cheap models like <a href="/models/claude-haiku-5-5/">Claude Haiku 5.5</a> or a local open-weight model.</p>
+<p>Complex reasoning, long agentic tasks and tricky code favour the top tier of a frontier family: <a href="/models/claude/">Claude</a>, <a href="/models/gemini-4/">Gemini 4</a>, <a href="/models/gpt-6/">GPT-6</a> or <a href="/models/grok-4/">Grok 4</a>. Simple classification or extraction runs fine on the cheapest tier of those families, or on a small local open-weight model.</p>
 <h2>2. What's your budget at scale?</h2>
 <p>API prices are quoted per million tokens, and output tokens usually cost several times more than input. Multiply by your expected volume. At high volume, self-hosting an open-weight model can be cheaper.</p>
 <h2>3. How much text must it read at once?</h2>
-<p>The <b>context window</b> limits how much the model can take in at a time. Current Claude models and Gemini 3 Pro accept about 1M tokens; <a href="/models/llama-4-scout/">Llama 4 Scout</a> advertises 10M.</p>
+<p>The <b>context window</b> limits how much the model can take in at a time. Current Claude, Gemini 4 and GPT-6 models accept about 1M tokens; <a href="/models/llama-4/">Llama 4 Scout</a> advertises 10M.</p>
 <h2>4. Can your data leave your servers?</h2>
 <p>If not, pick an open-weight or open-source model and run it in your own infrastructure.</p>
 <h2>5. What does the licence allow?</h2>
@@ -416,11 +416,11 @@ const GUIDES = [
 <p>Smaller models and mixture-of-experts designs respond faster. Reasoning ("thinking") models are slower but more accurate on hard problems.</p>
 <h2>Quick picks</h2>
 <div class="table-wrap"><table><thead><tr><th>Use case</th><th>Closed pick</th><th>Open pick</th></tr></thead><tbody>
-<tr><td>Coding agent</td><td><a href="/models/claude-opus-5-5/">Claude Opus 5.5</a></td><td><a href="/models/kimi-k2/">Kimi K2</a>, <a href="/models/glm-4-5/">GLM-4.5</a></td></tr>
-<tr><td>Everyday assistant</td><td><a href="/models/claude-sonnet-5-5/">Claude Sonnet 5.5</a>, <a href="/models/gpt-5/">GPT-5</a></td><td><a href="/models/qwen3-235b-a22b/">Qwen3-235B</a></td></tr>
-<tr><td>Video / audio input</td><td><a href="/models/gemini-3-pro/">Gemini 3 Pro</a></td><td><a href="/models/gemma-3-27b/">Gemma 3</a> (images)</td></tr>
-<tr><td>On a laptop, offline</td><td>n/a</td><td><a href="/models/gpt-oss-20b/">gpt-oss-20b</a>, <a href="/models/smollm3-3b/">SmolLM3</a></td></tr>
-<tr><td>High-volume, cheap</td><td><a href="/models/claude-haiku-5-5/">Claude Haiku 5.5</a></td><td><a href="/models/mistral-small-3-1/">Mistral Small 3.1</a></td></tr>
+<tr><td>Coding agent</td><td>Top tier of any frontier family</td><td><a href="/models/kimi-k2/">Kimi K2</a>, <a href="/models/glm-4-5/">GLM-4.5</a></td></tr>
+<tr><td>Everyday assistant</td><td>Mid tier of any frontier family</td><td><a href="/models/qwen3-235b-a22b/">Qwen3-235B</a></td></tr>
+<tr><td>Video / audio input</td><td><a href="/models/gemini-4/">Gemini 4</a></td><td><a href="/models/gemma-3-27b/">Gemma 3</a> (images)</td></tr>
+<tr><td>On a laptop, offline</td><td>n/a</td><td><a href="/models/gpt-oss/">gpt-oss-20b</a>, <a href="/models/smollm3-3b/">SmolLM3</a></td></tr>
+<tr><td>High-volume, cheap</td><td>Cheapest tier of any frontier family</td><td><a href="/models/mistral-small-3-1/">Mistral Small 3.1</a></td></tr>
 <tr><td>Research / auditability</td><td>n/a</td><td><a href="/models/olmo-2-32b/">OLMo 2 32B</a></td></tr>
 </tbody></table></div>`,
     faq: [
@@ -557,6 +557,7 @@ for (const m of MODELS) {
 <p class="maker">Made by <a href="/companies/${m.company}/"><b>${esc(m.developer)}</b></a> <span class="muted">(${esc(m.country)})</span> · <a href="${esc(m.companyUrl)}" target="_blank" rel="noopener">Official website ↗</a></p></div>
 <div class="layout"><article>
 <h2>What it's good for</h2><p>${(m.bestFor || []).map((b) => `<span class="chip">${esc(b)}</span>`).join("")}</p>
+${m.tiers && m.tiers.length ? `<h2>Versions in this family</h2><div class="table-wrap"><table class="tiers"><thead><tr><th>Version</th><th>Best for</th><th>${m.type === "frontier" || m.type === "proprietary" ? "Price per 1M tokens (in / out)" : "Size and hardware"}</th></tr></thead><tbody>${m.tiers.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.for || "")}</td><td>${esc(x.detail || "")}</td></tr>`).join("")}</tbody></table></div>` : ""}
 <h2>How to use it</h2><p>${(m.access || []).map((a) => `<span class="chip">${esc(a)}</span>`).join("")}</p>
 ${m.runLocal ? `<p><b>Running it yourself:</b> ${esc(m.runLocal)}</p>` : `<p class="muted">${esc(m.name)} is closed: it's available only through the services above, not as a download.</p>`}
 ${m.openArtifacts ? `<h2>What's released</h2><p>${m.openArtifacts.map((a) => `<span class="chip">✓ ${esc(a)}</span>`).join("")}</p>` : ""}
@@ -812,6 +813,13 @@ write("404.html", layout({
 const urls = pages.filter((p) => p !== "404.html").map((p) => "/" + p.replace(/index\.html$/, ""));
 fs.writeFileSync(path.join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE.url}${u}</loc><lastmod>${SITE.updated}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+// Old model addresses → their family page, so shared links keep working.
+const REDIRECTS = {
+  "claude-fable-5-2": "claude", "claude-opus-5-5": "claude", "claude-sonnet-5-5": "claude", "claude-haiku-5-5": "claude",
+  "gpt-5": "gpt-6", "gemini-3-pro": "gemini-4", "llama-4-maverick": "llama-4", "llama-4-scout": "llama-4",
+  "gpt-oss-120b": "gpt-oss", "gpt-oss-20b": "gpt-oss", "sarvam-105b": "sarvam", "sarvam-30b": "sarvam",
+};
+fs.writeFileSync(path.join(OUT, "_redirects"), Object.entries(REDIRECTS).map(([a, b]) => `/models/${a}/ /models/${b}/ 301\n/models/${a} /models/${b}/ 301`).join("\n") + "\n");
 fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 
 // ── llms.txt: a plain summary of the site for AI search tools (llmstxt.org format) ──

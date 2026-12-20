@@ -79,12 +79,17 @@ Paste it inside the same section.
   runLocal: "Runs on a single 80GB GPU.", // open models only: what hardware it needs
   openArtifacts: ["Weights", "Training data", "Training code"], // open-source only
   bestFor: ["Coding", "Agents"],
+  tiers: [                           // optional: the sizes/versions in this family
+    { name: "GPT-6.3 Astra", for: "Hardest tasks", detail: "$8 / $40" }, // detail = price (closed) or size + hardware (open)
+  ],
   summary: "Two or three plain-English sentences about the model.",
   sourceUrl: "https://...",          // the developer's own announcement or docs page
   verified: "2026-12-21",            // the date you checked the facts
 },
 ```
 Leave out any optional field you don't know (delete the whole line). The page hides it.
+
+**One entry per family.** Add a model family once (e.g. "Claude", "GPT-6", "Llama 4"), not each size. List its sizes or versions under `tiers`; the page shows them as a table. When a family gets a new version, update the existing entry instead of adding a new one. If you ever rename or merge an entry, add its old slug to `REDIRECTS` in `build.js` so old links keep working.
 
 **Kind of model.** Every model has a *kind* (what it does) as well as a *type* (how open it is). Leaving `kind` out means `"llm"`, which is all the site covers today. When the site expands, add e.g. `kind: "voice",` to an entry. Available kinds: `llm`, `voice`, `speech-to-text`, `text-to-speech`, `image`, `video`. Only LLMs need a `context` field. Once a second kind exists, the directory automatically shows an "All kinds" filter. To add a brand-new kind, add one line to `KINDS` near the top of `build.js`.
 

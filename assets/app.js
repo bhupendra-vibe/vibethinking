@@ -81,7 +81,7 @@
   var cmp = document.getElementById("compare-out");
   if (cmp) {
     var sels = Array.from(document.querySelectorAll(".compare-pickers select"));
-    var p = new URLSearchParams(location.search), init = (p.get("m") || "claude-opus-5-5,gpt-oss-120b,olmo-2-32b").split(",");
+    var p = new URLSearchParams(location.search), init = (p.get("m") || "gemini-4,gpt-oss,olmo-2-32b").split(",");
     sels.forEach(function (s, i) {
       s.innerHTML = '<option value="">Choose a model…</option>' + M.map(function (m) {
         return '<option value="' + m.slug + '">' + esc(m.name) + " (" + esc(m.developer) + ")</option>";
