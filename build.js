@@ -281,12 +281,12 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
   <a class="logo" href="/">${LOGO_SVG(30)}<b class="wm">Vibe<span>Thinking</span></b></a>
   <form class="head-search" action="/search/" method="get" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" class="hs-ico"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" placeholder="Search models, terms…" aria-label="Search VibeThinking"></form>
   <a class="search-link" href="/search/" aria-label="Search the site"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
+  <button class="sale-tab" type="button" data-open-offer>For sale</button>
   <nav class="nav" id="site-nav" aria-label="Main">${nav.map(([h, l]) => {
     const link = `<a href="${h}"${current === h ? ' aria-current="page"' : ""}>${l}</a>`;
     const items = navMenus()[h];
     return items ? `<div class="nav-item">${link}<div class="nav-menu">${items.map(([u, t]) => `<a href="${u}">${esc(t)}</a>`).join("")}</div></div>` : link;
   }).join("")}</nav>
-  <button class="sale-tab" type="button" data-open-offer>For sale</button>
 </div></header>
 <dialog id="offer-dialog" aria-labelledby="offer-title">
   <button class="dialog-close" type="button" aria-label="Close" data-close-offer>×</button>
@@ -479,7 +479,6 @@ write("index.html", layout({
   <p class="eyebrow">AI model guide</p>
   <h1>Every major AI model,<br>explained in plain English.</h1>
   <p class="lede">Frontier, proprietary, open-weight or open-source? Compare specs, licences, context windows and prices, see who makes each model and where, and find the right one for your project in minutes.</p>
-  <form class="hero-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Ask anything, e.g. Which AI models can I run on a laptop?" aria-label="Search VibeThinking"><button class="btn primary" type="submit">Search</button></form>
   <div class="cta"><a class="btn primary" href="/models/">Browse all models</a><a class="btn" href="/guides/frontier-vs-open-weight-vs-open-source/">What do the labels mean?</a></div>
   <div class="stats"><div><b>${MODELS.length}</b><span>models tracked</span></div><div><b>${new Set(MODELS.map((m) => m.company)).size}</b><span>companies</span></div><div><b>${new Set(MODELS.flatMap((m) => m.countryCode.split(" · "))).size}</b><span>countries</span></div></div>
 </div></section>

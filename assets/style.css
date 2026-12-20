@@ -314,3 +314,15 @@ a.card.type-card > .badge, a.card.company-card > .badge, a.card.company-card .to
 .site-header .search-link { margin: 0 0 0 4px; }
 @media (min-width: 1280px) { .head-search { display: block; } .site-header .search-link { display: none; } }
 @media (max-width: 920px) { .site-header .search-link { margin-left: 4px; } .site-header .sale-tab { margin-left: auto; } }
+
+/* Two-row header: name, search and For sale on top; all tabs on the row below */
+.site-header .wrap { flex-wrap: wrap; height: auto; padding-top: 10px; row-gap: 0; column-gap: 10px; }
+.site-header .logo { margin-right: auto; }
+.site-header .head-search { margin-left: 0; }
+.site-header .search-link { margin: 0; }
+.site-header .sale-tab { margin-left: 0 !important; }
+.site-header .nav { order: 3; width: 100%; margin-left: 0; gap: 26px; font-size: 15px; padding: 10px 0 11px; }
+@media (min-width: 921px) and (max-width: 1200px) { .site-header .nav { gap: 22px; font-size: 15px; } }
+@media (min-width: 641px) { .head-search { display: block; } .site-header .search-link { display: none; } .head-search input { width: 220px; } .head-search input:focus { width: 280px; } }
+@media (max-width: 640px) { .head-search { display: none; } .site-header .search-link { display: inline-flex; } }
+@media (max-width: 920px) { .site-header .nav { gap: 4px; padding: 6px 0 8px; } }
