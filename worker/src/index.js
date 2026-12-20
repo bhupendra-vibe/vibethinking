@@ -45,14 +45,14 @@ export default {
 
     const subject = kind === "offer"
       ? `[vibethinking.me] Purchase offer: $${oneLine(f.quote).replace(/^\$/, "")}`
-      : `[Vibe Thinking support] ${oneLine(f.subject)}`;
+      : `[VibeThinking support] ${oneLine(f.subject)}`;
     const body = kind === "offer"
       ? `New purchase offer for vibethinking.me\n\nOffer (USD): ${f.quote}\nName: ${f.name || "(not given)"}\nEmail: ${f.email}\n\nComment:\n${f.message || "(none)"}\n`
       : `New support message\n\nFrom: ${f.email}\nSubject: ${f.subject}\n\n${f.message}\n`;
     const footer = `\n--\nSent from ${oneLine(clean(d.page, 300)) || "vibethinking.me"}\nReply to this email to answer the sender directly.\n`;
 
     const raw = [
-      `From: "Vibe Thinking" <${FROM}>`,
+      `From: "VibeThinking" <${FROM}>`,
       `To: <${env.TO_ADDRESS}>`,
       `Reply-To: <${oneLine(f.email)}>`,
       `Subject: =?UTF-8?B?${b64(subject)}?=`,

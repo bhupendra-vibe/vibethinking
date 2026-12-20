@@ -23,7 +23,7 @@ const SLIDES = [
     </div>` },
   { id: "title", steps: [3.2], html: () => `
     <div class="center">
-      <p class="kicker">vibethinking.me presents</p>
+      <p class="kicker">VibeThinking presents</p>
       <h1 class="mega">AI SUPREMACY</h1>
       <p class="sub big">across countries · <b>2026</b></p>
     </div>` },

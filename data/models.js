@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// Vibe Thinking: model database
+// VibeThinking: model database
 // Edit this file, then run `node build.js` to regenerate the site.
 //
 // company: id from data/companies.js (name, website, country)

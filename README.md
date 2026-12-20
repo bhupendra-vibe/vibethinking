@@ -1,4 +1,4 @@
-# Vibe Thinking: AI model guide (vibethinking.me)
+# VibeThinking: AI model guide (vibethinking.me)
 
 A fast static site that explains frontier, proprietary, open-weight and open-source AI models. No framework and no dependencies, just Node.
 

@@ -1,4 +1,4 @@
-// Vibe Thinking static site builder. No dependencies.
+// VibeThinking static site builder. No dependencies.
 // Usage: node build.js   → writes the site into ./dist
 const fs = require("fs");
 const path = require("path");
@@ -49,10 +49,10 @@ for (const m of MODELS) {
 }
 
 const LOGO_SVG = (size = 64) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="vtg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c9cff"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#vtg)"/><path d="M13 22 L27 48 L41 22" fill="none" stroke="#0b0d12" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="15" r="3" fill="#fff"/><circle cx="52" cy="10" r="4" fill="#fff"/></svg>`;
-const DISCLAIMER = "For information only. Vibe Thinking is an independent guide, not professional, legal, financial or investment advice. AI models change fast: specs, prices and licences can change without notice. Always check the developer's official page and licence, and do your own research before you use, buy or build on any model.";
+const DISCLAIMER = "For information only. VibeThinking is an independent guide, not professional, legal, financial or investment advice. AI models change fast: specs, prices and licences can change without notice. Always check the developer's official page and licence, and do your own research before you use, buy or build on any model.";
 
 const SITE = {
-  name: "Vibe Thinking",
+  name: "VibeThinking",
   url: "https://vibethinking.me",
   tagline: "The plain-English guide to AI models",
   description:
@@ -258,7 +258,7 @@ function layout({ title, description, pathname, body, jsonld = [], current = "",
 <meta property="og:image" content="${SITE.url}/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Vibe Thinking: every major AI model, explained in plain English">
+<meta property="og:image:alt" content="VibeThinking: every major AI model, explained in plain English">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${SITE.url}/og.png">
 <meta name="theme-color" content="#0b0d12">
@@ -584,7 +584,7 @@ ${m.openArtifacts ? `<h2>What's released</h2><p>${m.openArtifacts.map((a) => `<s
 <p class="note" style="margin-top:26px">Source: <a href="${esc(m.sourceUrl)}" rel="nofollow noopener" target="_blank">${esc(m.developer)}</a>. Last checked ${fmtDate(m.verified)}. Specs can change: confirm with the developer before relying on them.</p>
 <p class="edit-link">Spotted something wrong or out of date? <a href="/support/?subject=${encodeURIComponent(`Correction: ${m.name}`)}">Suggest an edit</a></p>
 ${shareRow(`${SITE.url}/models/${m.slug}/`, `${m.name}: who makes it, how open it is, and its key specs`)}
-${citeBox(`${m.name}: specs, licence and openness. Vibe Thinking, last checked ${fmtDate(m.verified)}. ${SITE.url}/models/${m.slug}/`)}
+${citeBox(`${m.name}: specs, licence and openness. VibeThinking, last checked ${fmtDate(m.verified)}. ${SITE.url}/models/${m.slug}/`)}
 <h2>Related models</h2><div class="grid three">${related.map(modelCard).join("")}</div>
 <p style="margin-top:24px"><a class="btn" href="/compare/?m=${m.slug}${related[0] ? "," + related[0].slug : ""}">Compare ${esc(m.name)} with others →</a></p>
 </article>
@@ -687,13 +687,13 @@ ${countryList.map((k) => {
 const creditBox = (label, text) => `<div class="cite no-terms"><div><b>${label}</b><p class="cite-text">${esc(text)}</p></div><button type="button" class="share-btn" data-copy-cite>Copy</button></div>`;
 write("share/index.html", layout({
   title: "Share & Credit Us",
-  description: "Found Vibe Thinking useful? Share the site or credit it when you use its information. Links keep this plain-English AI model guide free and up to date.",
+  description: "Found VibeThinking useful? Share the site or credit it when you use its information. Links keep this plain-English AI model guide free and up to date.",
   pathname: "/share/",
   current: "/share/",
   terms: false,
   body: `<div class="wrap"><article class="article" style="padding-top:24px">
 <h1>Share &amp; credit</h1>
-<p class="lede">Found Vibe Thinking useful? The best way to help is a link. Every link helps more people find this free, plain-English guide, and keeps it up to date.</p>
+<p class="lede">Found VibeThinking useful? The best way to help is a link. Every link helps more people find this free, plain-English guide, and keeps it up to date.</p>
 
 <h2 id="share">1. Share the site</h2>
 <p>Copy the link and send it to a friend or colleague, or post it wherever you talk about AI.</p>
@@ -702,9 +702,9 @@ write("share/index.html", layout({
 
 <h2 id="credit">2. Using our info? Credit us</h2>
 <p>If you quote our facts in an article, report, video, school project or post, please add a credit line and a link. Copy whichever fits:</p>
-${creditBox("Short credit", `Source: Vibe Thinking (${SITE.url.replace("https://", "")})`)}
-${creditBox("Full credit", `Vibe Thinking, "The plain-English guide to AI models", ${SITE.url}/, accessed ${fmtDate(SITE.updated)}.`)}
-${creditBox("For your website (HTML link)", `<a href="${SITE.url}/">Vibe Thinking: the plain-English guide to AI models</a>`)}
+${creditBox("Short credit", `Source: VibeThinking (${SITE.url.replace("https://", "")})`)}
+${creditBox("Full credit", `VibeThinking, "The plain-English guide to AI models", ${SITE.url}/, accessed ${fmtDate(SITE.updated)}.`)}
+${creditBox("For your website (HTML link)", `<a href="${SITE.url}/">VibeThinking: the plain-English guide to AI models</a>`)}
 <p class="muted small">Each model page also has its own ready-made credit line, under "Using this info? Credit us".</p>
 
 <h2 id="fix">3. Help us keep it right</h2>
@@ -720,7 +720,7 @@ write("guides/glossary/index.html", layout({
   current: "/guides/",
   terms: false,
   jsonld: [breadcrumbLd([["Home", "/"], ["Guides", "/guides/"], ["Glossary", "/guides/glossary/"]]), {
-    "@context": "https://schema.org", "@type": "DefinedTermSet", name: "Vibe Thinking AI glossary", url: `${SITE.url}/guides/glossary/`,
+    "@context": "https://schema.org", "@type": "DefinedTermSet", name: "VibeThinking AI glossary", url: `${SITE.url}/guides/glossary/`,
     hasDefinedTerm: GLOSSARY.map((g) => ({ "@type": "DefinedTerm", name: g.term, description: g.short, url: `${SITE.url}/guides/glossary/#${g.id}` })),
   }],
   body: `<div class="wrap"><article class="article" style="padding-top:24px"><p class="crumbs" style="margin:0 0 12px"><a href="/guides/">Guides</a> / Glossary</p><h1>Glossary</h1>
@@ -760,11 +760,11 @@ ${shareRow(`${SITE.url}/guides/${g.slug}/`, g.title)}</article></div>`,
 // ── About ──
 write("about/index.html", layout({
   title: "About",
-  description: "About Vibe Thinking: an independent, plain-English guide to frontier, proprietary, open-weight and open-source AI models.",
+  description: "About VibeThinking: an independent, plain-English guide to frontier, proprietary, open-weight and open-source AI models.",
   pathname: "/about/",
   current: "/about/",
-  body: `<div class="wrap"><article class="article" style="padding-top:24px"><h1>About Vibe Thinking</h1>
-<p>Vibe Thinking is an independent guide to AI models. We explain what each model is, who made it, how open it really is, and what it's good for, without the hype.</p>
+  body: `<div class="wrap"><article class="article" style="padding-top:24px"><h1>About VibeThinking</h1>
+<p>VibeThinking is an independent guide to AI models. We explain what each model is, who made it, how open it really is, and what it's good for, without the hype.</p>
 <h2>How we collect data</h2><p>Every spec comes from the developer's own announcement, model card or documentation, and each model page links to its source with the date we last checked it. Where a developer hasn't published a figure (parameter counts for most closed models, for example), we say so rather than guess.</p>
 <h2>How we classify models</h2><p><b>Frontier</b>: the flagship closed models from Anthropic, Google, OpenAI and xAI. <b>Proprietary</b>: closed models from every other company. <b>Open-weight</b>: downloadable weights, training data not released. <b>Open-source</b>: weights, data and code all public under an open licence. Each model is classified by how <i>it</i> is released, so one company can appear in several categories. <a href="/guides/frontier-vs-open-weight-vs-open-source/">Read the full explanation.</a></p>
 <h2>Which models we include</h2><p>We keep the list short on purpose: a model is listed only if people actually use it, and we show the newest version of each. <a href="/how-we-choose-models/">Read how we choose models.</a></p>
@@ -777,7 +777,7 @@ write("about/index.html", layout({
 // ── How we choose models ──
 write("how-we-choose-models/index.html", layout({
   title: "How We Choose Which AI Models to List",
-  description: "Our rules for which AI models appear on Vibe Thinking: only models in real use, newest versions only, facts checked against the developer's own sources.",
+  description: "Our rules for which AI models appear on VibeThinking: only models in real use, newest versions only, facts checked against the developer's own sources.",
   pathname: "/how-we-choose-models/",
   current: "/how-we-choose-models/",
   jsonld: [breadcrumbLd([["Home", "/"], ["How we choose models", "/how-we-choose-models/"]])],
@@ -833,7 +833,7 @@ write("how-we-choose-models/index.html", layout({
 // ── Support ──
 write("support/index.html", layout({
   title: "Support",
-  description: "Contact Vibe Thinking: report a mistake, suggest a model to add, or ask a question.",
+  description: "Contact VibeThinking: report a mistake, suggest a model to add, or ask a question.",
   pathname: "/support/",
   current: "/support/",
   jsonld: [breadcrumbLd([["Home", "/"], ["Support", "/support/"]])],
