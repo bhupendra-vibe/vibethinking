@@ -70,7 +70,8 @@ h3 { font-size: 20px; margin: 28px 0 8px; }
 /* Balanced card grids: fixed columns; a short last row stretches to fill. */
 .grid.three, .grid.four { display: flex; flex-wrap: wrap; }
 .grid.three > * { flex: 1 1 calc((100% - 36px) / 3); }
-.grid.four > * { flex: 1 1 calc((100% - 54px) / 4); }
+.grid.four { gap: 24px; }
+.grid.four > * { flex: 1 1 calc((100% - 24px) / 2); } /* roomy 2x2 */
 @media (max-width: 1000px) { .grid.three > *, .grid.four > * { flex-basis: calc((100% - 18px) / 2); } }
 @media (max-width: 640px) { .grid.three > *, .grid.four > * { flex-basis: 100%; } }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; transition: border-color .15s, transform .15s; }
@@ -273,3 +274,4 @@ a.card.type-card, a.card.company-card { display: flex; flex-direction: column; }
 /* Phones: even tighter top spacing */
 @media (max-width: 640px) { .hero { padding: 24px 0 36px; } }
 .site-footer .updated { color: var(--muted); margin-top: 4px; }
+a.card.type-card > .badge, a.card.company-card > .badge, a.card.company-card .top { align-self: flex-start; }
