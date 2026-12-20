@@ -242,7 +242,7 @@ function citeBox(text) {
 function layout({ title, description, pathname, body, jsonld = [], current = "", scripts = "", terms = true }) {
   const canonical = SITE.url + pathname;
   const fullTitle = pathname === "/" ? `${SITE.name}: ${SITE.tagline}` : `${title} | ${SITE.name}`;
-  const nav = [["/models/", "Models"], ["/companies/", "Companies"], ["/countries/", "Countries"], ["/compare/", "Compare"], ["/guides/", "Guides"], ["/share/", "Share & credit"], ["/support/", "Support"]];
+  const nav = [["/", "Home"], ["/models/", "Models"], ["/companies/", "Companies"], ["/countries/", "Countries"], ["/compare/", "Compare"], ["/guides/", "Guides"], ["/share/", "Share & credit"], ["/support/", "Support"]];
   // Link glossary terms in the page body, and ship the definitions it needs
   // (plus every term a badge on the page can point to).
   const linked = terms ? linkTerms(body) : { html: body, used: new Set() };
@@ -473,6 +473,7 @@ write("index.html", layout({
   title: SITE.name,
   description: SITE.description,
   pathname: "/",
+  current: "/",
   jsonld: [{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE.url, description: SITE.description }],
   body: `
 <section class="hero"><div class="wrap">
