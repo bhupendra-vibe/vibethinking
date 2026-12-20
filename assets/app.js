@@ -274,3 +274,55 @@
   var field = document.querySelector('form [name="subject"]');
   if (subj && field && !field.value) { field.value = subj.slice(0, 150); var msg = document.querySelector('form [name="message"]'); if (msg) msg.placeholder = "What should we change? A link to the source helps."; }
 })();
+
+// ── Site search ──
+// Instant matches come from data in the page (free, works offline).
+// "Ask" sends the question to /api/search (Cloudflare AI Search) for a short
+// plain-English answer with sources. Nothing about the visitor is stored.
+(function () {
+  var form = document.getElementById("search-form");
+  if (!form || !window.SEARCH_DATA) return;
+  var input = document.getElementById("q"), out = document.getElementById("instant"), ai = document.getElementById("ai-answer");
+  var D = window.SEARCH_DATA, ALL = D.models.concat(D.pages);
+  var STOP = /^(the|a|an|of|for|to|in|on|and|or|is|are|what|which|who|how|me|my|i|can|best|model|models|ai|vs|with|from)$/;
+  var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function words(q) { return q.toLowerCase().replace(/[^a-z0-9.\- ]/g, " ").split(/\s+/).filter(function (w) { return w.length > 1 && !STOP.test(w); }); }
+  function score(it, ws) {
+    var t = it.t.toLowerCase(), x = (it.x + " " + it.k + " " + it.s).toLowerCase(), n = 0;
+    ws.forEach(function (w) { if (t.indexOf(w) === 0) n += 6; else if (t.indexOf(w) > -1) n += 4; else if (x.indexOf(w) > -1) n += 1; });
+    return n;
+  }
+  function instant(q) {
+    var ws = words(q);
+    if (!ws.length) { out.innerHTML = ""; return; }
+    var hits = ALL.map(function (it) { return [score(it, ws), it]; }).filter(function (p) { return p[0] > 0; })
+      .sort(function (a, b) { return b[0] - a[0]; }).slice(0, 12);
+    out.innerHTML = hits.length
+      ? '<h2 class="search-h">Matches</h2><div class="search-results">' + hits.map(function (p) { var it = p[1];
+          return '<a class="search-hit" href="' + it.u + '"><span class="search-kind">' + e(it.k) + "</span><b>" + e(it.t) + "</b>" + (it.s ? '<span class="muted">' + e(it.s) + "</span>" : "") + "</a>"; }).join("") + "</div>"
+      : '<p class="muted">No direct matches. Press <b>Ask</b> for an answer.</p>';
+  }
+  function ask(q) {
+    ai.hidden = false;
+    ai.innerHTML = '<p class="muted">Thinking…</p>';
+    fetch("/api/search?q=" + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.answer) throw 0;
+      var src = (d.sources || []).map(function (s) { var p = s.url.replace(/^https?:\/\/(www\.)?vibethinking\.me/, "") || "/"; return '<a href="' + e(p) + '">' + e(p) + "</a>"; }).join(" · ");
+      ai.innerHTML = '<div class="ai-label">Answer</div><p>' + e(d.answer).replace(/\n+/g, "</p><p>") + "</p>" + (src ? '<p class="ai-src">Sources: ' + src + "</p>" : "") +
+        '<p class="ai-foot">Powered by Cloudflare AI Search. AI answers can be wrong: check the linked pages.</p>';
+    }).catch(function () {
+      ai.innerHTML = '<p class="muted">The AI answer isn\'t available right now. The matches below come straight from the site.</p>';
+    });
+  }
+  var t;
+  input.addEventListener("input", function () { clearTimeout(t); t = setTimeout(function () { instant(input.value); }, 120); });
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var q = input.value.trim();
+    if (q.length < 2) return;
+    history.replaceState(null, "", "/search/?q=" + encodeURIComponent(q));
+    instant(q); ask(q);
+  });
+  var q0 = new URLSearchParams(location.search).get("q");
+  if (q0) { input.value = q0; instant(q0); ask(q0); } else input.focus();
+})();

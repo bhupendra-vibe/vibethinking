@@ -1,9 +1,10 @@
-# Cloudflare Worker that emails form submissions to the site owner.
+# Cloudflare Worker for the site: emails form submissions to the owner (/api/contact)
+# and answers site searches with Cloudflare AI Search (/api/search).
 # Deploy:   cd worker && npx wrangler deploy
 # Secret:   npx wrangler secret put TO_ADDRESS   (the owner's verified inbox; never commit it)
 name = "vibethinking-forms"
 main = "src/index.js"
-compatibility_date = "2026-12-01"
+compatibility_date = "2026-12-19"
 workers_dev = false
 
 # Only runs for the form endpoint; the rest of the site is served by Cloudflare Pages.
@@ -16,6 +17,11 @@ routes = [
 # deliver to addresses verified in Email Routing, which is what we want.
 [[send_email]]
 name = "MAILER"
+
+# AI Search: the "site" instance in the "vibethinking" namespace crawls vibethinking.me.
+[[ai_search_namespaces]]
+binding = "AI_SEARCH"
+namespace = "vibethinking"
 
 [observability]
 enabled = true

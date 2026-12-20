@@ -275,6 +275,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
     const items = navMenus()[h];
     return items ? `<div class="nav-item">${link}<div class="nav-menu">${items.map(([u, t]) => `<a href="${u}">${esc(t)}</a>`).join("")}</div></div>` : link;
   }).join("")}</nav>
+  <a class="search-link" href="/search/" aria-label="Search the site"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
   <button class="sale-tab" type="button" data-open-offer>For sale</button>
 </div></header>
 <dialog id="offer-dialog" aria-labelledby="offer-title">
@@ -468,6 +469,7 @@ write("index.html", layout({
   <p class="eyebrow">AI model guide</p>
   <h1>Every major AI model,<br>explained in plain English.</h1>
   <p class="lede">Frontier, proprietary, open-weight or open-source? Compare specs, licences, context windows and prices, see who makes each model and where, and find the right one for your project in minutes.</p>
+  <form class="hero-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Ask anything, e.g. Which AI models can I run on a laptop?" aria-label="Search VibeThinking"><button class="btn primary" type="submit">Search</button></form>
   <div class="cta"><a class="btn primary" href="/models/">Browse all models</a><a class="btn" href="/guides/frontier-vs-open-weight-vs-open-source/">What do the labels mean?</a></div>
   <div class="stats"><div><b>${MODELS.length}</b><span>models tracked</span></div><div><b>${new Set(MODELS.map((m) => m.company)).size}</b><span>companies</span></div><div><b>${new Set(MODELS.flatMap((m) => m.countryCode.split(" · "))).size}</b><span>countries</span></div></div>
 </div></section>
@@ -681,6 +683,35 @@ ${countryList.map((k) => {
 <div class="grid three">${k.companies.map((c) => `<a class="card company-card" href="/companies/${c.id}/"><h3>${esc(c.name)}</h3><p>${esc(c.about)}</p>
 <p class="badges">${typesOf(c).map(badge).join(" ")}</p><p style="margin-top:10px;color:var(--accent)">${c.models.length} model${c.models.length > 1 ? "s" : ""} →</p></a>`).join("")}</div></section>`;
 }).join("")}</div>`,
+}));
+
+// ── Search ──
+const SEARCH_DATA = {
+  models: MODELS.map((m) => ({ u: `/models/${m.slug}/`, t: m.name, k: TYPES[m.type].label, s: `${m.developer} · ${m.country}`, x: [m.summary, m.runLocal || "", (m.bestFor || []).join(" "), (m.tiers || []).map((t) => t.name).join(" "), m.license, m.developer, m.country, m.type].join(" ") })),
+  pages: [
+    ...Object.entries(COMPANIES).filter(([id]) => MODELS.some((m) => m.company === id)).map(([id, c]) => ({ u: `/companies/${id}/`, t: c.name, k: "Company", s: c.country, x: `${c.about} ${c.country} ${c.hq || ""}` })),
+    ...GUIDES.map((g) => ({ u: `/guides/${g.slug}/`, t: g.short, k: "Guide", s: "", x: `${g.title} ${g.description}` })),
+    ...GLOSSARY.map((g) => ({ u: `/guides/glossary/#${g.id}`, t: g.term, k: "Glossary", s: "", x: `${(g.match || []).join(" ")} ${g.short}` })),
+    ...Object.values(TYPES).map((t) => ({ u: `/${t.slug}/`, t: t.long, k: "Category", s: "", x: t.blurb })),
+    { u: "/countries/", t: "AI models by country", k: "Page", s: "", x: "country countries nation united states china france india uk" },
+    { u: "/compare/", t: "Compare models side by side", k: "Page", s: "", x: "compare versus vs side by side" },
+    { u: "/how-we-choose-models/", t: "How we choose models", k: "Page", s: "", x: "inclusion rules criteria which models" },
+  ],
+};
+write("search/index.html", layout({
+  title: "Search",
+  description: "Search VibeThinking: find AI models, companies and plain-English explanations, or ask a question.",
+  pathname: "/search/",
+  current: "/search/",
+  terms: false,
+  scripts: `window.SEARCH_DATA=${JSON.stringify(SEARCH_DATA)};`,
+  body: `<div class="wrap search-page" style="padding-top:24px">
+<h1>Search</h1>
+<form id="search-form" class="hero-search big" role="search"><input id="q" type="search" name="q" autocomplete="off" placeholder="Try: cheapest frontier model, open-source models from France, what is a token?" aria-label="Search VibeThinking"><button class="btn primary" type="submit">Ask</button></form>
+<p class="muted small">Matches show as you type. Press <b>Ask</b> for a plain-English answer.</p>
+<div id="ai-answer" class="ai-answer" hidden></div>
+<div id="instant"></div>
+</div>`,
 }));
 
 // ── Share & credit ──

@@ -13,7 +13,7 @@ const LIMITS = { email: 200, name: 120, quote: 40, subject: 150, message: 4000 }
 
 function cors(origin) {
   const ok = origin && ALLOWED_ORIGINS.some((re) => re.test(origin));
-  return ok ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" } : {};
+  return ok ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" } : {};
 }
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...headers } });
 const clean = (v, max) => String(v ?? "").replace(/\r\n?/g, "\n").trim().slice(0, max);
@@ -27,6 +27,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const h = cors(origin);
 
+    if (url.pathname === "/api/search") return search(request, env, url, h);
     if (url.pathname !== "/api/contact") return json({ success: false, message: "Not found" }, 404, h);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     if (request.method !== "POST") return json({ success: false, message: "Method not allowed" }, 405, h);
@@ -74,3 +75,42 @@ export default {
     }
   },
 };
+
+// ── Site search (Cloudflare AI Search) ──
+// GET /api/search?q=...  →  { answer, sources: [{ url, score }] }
+// Answers are cached for a day per question, so repeat questions don't use
+// the monthly free allowance. Nothing about the visitor is stored or logged.
+const SYSTEM = `You answer questions for VibeThinking (vibethinking.me), a plain-English guide to AI models.
+Use ONLY the provided website content. Answer in 2 to 4 short, plain-English sentences, no jargon without a quick explanation.
+If the content doesn't cover the question, say "VibeThinking doesn't cover that yet." Do not give investment, legal or medical advice.`;
+
+async function search(request, env, url, h) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
+  if (request.method !== "GET") return json({ answer: null, message: "Method not allowed" }, 405, h);
+  const q = clean(url.searchParams.get("q"), 200).replace(/\s+/g, " ");
+  if (q.length < 2) return json({ answer: null, sources: [] }, 400, h);
+  if (!env.AI_SEARCH) return json({ answer: null, message: "Search not configured" }, 503, h);
+
+  const cache = caches.default;
+  const key = new Request(`https://vibethinking.me/api/search-cache?q=${encodeURIComponent(q.toLowerCase())}`);
+  const hit = await cache.match(key);
+  if (hit) return new Response(hit.body, { status: 200, headers: { "Content-Type": "application/json", "X-Cache": "HIT", ...h } });
+
+  try {
+    const r = await env.AI_SEARCH.get("site").chatCompletions({
+      messages: [{ role: "system", content: SYSTEM }, { role: "user", content: q }],
+      ai_search_options: { retrieval: { max_num_results: 6 }, query_rewrite: { enabled: true } },
+    });
+    const seen = new Set();
+    const sources = (r.chunks || [])
+      .map((c) => ({ url: String((c.item && c.item.key) || ""), score: Math.round((c.score || 0) * 100) / 100 }))
+      .filter((s) => /^https?:\/\/(www\.)?vibethinking\.me\//.test(s.url) && !seen.has(s.url) && seen.add(s.url))
+      .slice(0, 4);
+    const body = JSON.stringify({ answer: (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || null, sources });
+    await cache.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" } }));
+    return new Response(body, { status: 200, headers: { "Content-Type": "application/json", "X-Cache": "MISS", ...h } });
+  } catch (e) {
+    // Free allowance used up, or the index is still building: the page falls back to instant results.
+    return json({ answer: null, sources: [], message: "AI answer unavailable right now" }, 503, h);
+  }
+}
