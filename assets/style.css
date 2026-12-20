@@ -266,3 +266,6 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 /* Equal-height cards: keep the "N models →" line on the same baseline */
 a.card.type-card, a.card.company-card { display: flex; flex-direction: column; }
 .type-card > p:last-child, .company-card > p:last-child { margin-top: auto !important; padding-top: 14px; }
+
+/* Phones: hero buttons share one width */
+@media (max-width: 640px) { .hero .cta { display: grid; grid-template-columns: 1fr; gap: 10px; } .hero .cta .btn { text-align: center; margin: 0; } }

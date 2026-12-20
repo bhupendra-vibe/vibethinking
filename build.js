@@ -175,6 +175,11 @@ const write = (rel, html) => {
 const pages = [];
 const byReleased = [...MODELS].sort((a, b) => (b.released || "9999").localeCompare(a.released || "9999"));
 
+// Cache-busting: a short fingerprint of each asset goes in its URL, so when
+// the CSS or JS changes, browsers fetch the new file instead of a cached one.
+const ASSET_V = Object.fromEntries(["style.css", "app.js"].map((f) => [f,
+  require("crypto").createHash("sha1").update(fs.readFileSync(path.join(__dirname, "assets", f))).digest("hex").slice(0, 10)]));
+
 // Drop-down menus for the top tabs (desktop hover / keyboard focus).
 // Built once, lazily, from the data, so new models/companies appear automatically.
 let NAV_MENUS = null;
@@ -242,7 +247,7 @@ function layout({ title, description, pathname, body, jsonld = [], current = "",
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=${ASSET_V["style.css"]}">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
 </head>
 <body>
@@ -277,7 +282,7 @@ ${body}
   <p class="small">© ${new Date(SITE.updated).getFullYear()} ${SITE.name}. Model names and trademarks belong to their owners.</p>
 </div></footer>
 <script>${scripts}</script>
-<script src="/assets/app.js" defer></script>
+<script src="/assets/app.js?v=${ASSET_V["app.js"]}" defer></script>
 </body>
 </html>`;
 }
