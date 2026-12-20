@@ -48,6 +48,7 @@ for (const m of MODELS) {
   Object.assign(m, { developer: co.name, country: co.country, countryCode: co.code, companyUrl: co.url });
 }
 
+const LOGO_SVG = (size = 64) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="vtg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c9cff"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#vtg)"/><path d="M13 22 L27 48 L41 22" fill="none" stroke="#0b0d12" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="15" r="3" fill="#fff"/><circle cx="52" cy="10" r="4" fill="#fff"/></svg>`;
 const DISCLAIMER = "For information only. Vibe Thinking is an independent guide, not professional, legal, financial or investment advice. AI models change fast: specs, prices and licences can change without notice. Always check the developer's official page and licence, and do your own research before you use, buy or build on any model.";
 
 const SITE = {
@@ -198,6 +199,15 @@ function navMenus() {
     "/companies/": [...topCos.map((id) => [`/companies/${id}/`, COMPANIES[id].name]), ["/companies/", "All companies →"]],
     "/countries/": [...countries.map((c) => [`/countries/#${slug(c)}`, `${c} (${ctryCount[c]})`]), ["/countries/", "All countries →"]],
     "/guides/": [...GUIDES.map((g) => [`/guides/${g.slug}/`, g.short]), ["/guides/glossary/", "Glossary of AI terms"], ["/guides/", "All guides →"]],
+    "/compare/": [
+      ["/compare/?m=claude,gemini-4,gpt-6,grok-4", "The 4 frontier families"],
+      ["/compare/?m=deepseek-r1,qwen3-235b-a22b,kimi-k2", "Top Chinese open-weight models"],
+      ["/compare/?m=llama-4,deepseek-v3,mistral-small-3-1", "US vs China vs Europe (open-weight)"],
+      ["/compare/?m=phi-4,smollm3-3b,gpt-oss", "Small models for a laptop"],
+      ["/compare/?m=gpt-oss,olmo-2-32b", "Open-weight vs open-source"],
+      ["/compare/", "Build your own comparison →"],
+    ],
+    "/share/": [["/share/#share", "Share the site"], ["/share/#credit", "Credit us (copy a line)"], ["/share/#fix", "Report a correction"]],
     "/support/": [["/support/", "Contact us"], ["/how-we-choose-models/", "How we choose models"], ["/about/", "About"]],
   };
   return NAV_MENUS;
@@ -245,15 +255,21 @@ function layout({ title, description, pathname, body, jsonld = [], current = "",
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${SITE.url}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vibe Thinking: every major AI model, explained in plain English">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${SITE.url}/og.png">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V["style.css"]}">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
 </head>
 <body>
 <header class="site-header"><div class="wrap">
-  <a class="logo" href="/">Vibe<span>Thinking</span></a>
+  <a class="logo" href="/">${LOGO_SVG(30)}<b class="wm">Vibe<span>Thinking</span></b></a>
   <nav class="nav" id="site-nav" aria-label="Main">${nav.map(([h, l]) => {
     const link = `<a href="${h}"${current === h ? ' aria-current="page"' : ""}>${l}</a>`;
     const items = navMenus()[h];
@@ -273,7 +289,7 @@ ${body}
 </main>
 <footer class="site-footer"><div class="wrap">
   <div class="cols">
-    <div><a class="logo" href="/">Vibe<span>Thinking</span></a><p>${SITE.tagline}. Independent, no hype, updated as models ship.</p></div>
+    <div><a class="logo" href="/">${LOGO_SVG(30)}<b class="wm">Vibe<span>Thinking</span></b></a><p>${SITE.tagline}. Independent, no hype, updated as models ship.</p></div>
     <div><h4>Models</h4>${Object.entries(TYPES).map(([, t]) => `<a href="/${t.slug}/">${t.long}</a>`).join("")}<a href="/models/">All models</a></div>
     <div><h4>Guides</h4>${GUIDES.map((g) => `<a href="/guides/${g.slug}/">${esc(g.short)}</a>`).join("")}</div>
     <div><h4>Site</h4><a href="/companies/">Companies</a><a href="/countries/">Countries</a><a href="/compare/">Compare models</a><a href="/guides/glossary/">Glossary</a><a href="/share/">Share &amp; credit</a><a href="/how-we-choose-models/">How we choose models</a><a href="/about/">About</a><a href="/support/">Support</a></div>
@@ -435,8 +451,8 @@ const GUIDES = [
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, "assets"), { recursive: true });
 for (const f of ["style.css", "app.js"]) fs.copyFileSync(path.join(__dirname, "assets", f), path.join(OUT, "assets", f));
-fs.writeFileSync(path.join(OUT, "favicon.svg"),
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b0d12"/><path d="M14 18l18 30 18-30" fill="none" stroke="#7c9cff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+fs.writeFileSync(path.join(OUT, "favicon.svg"), LOGO_SVG());
+for (const f of ["og.png", "apple-touch-icon.png"]) fs.copyFileSync(path.join(__dirname, "assets", f), path.join(OUT, f));
 const modelsJs = `window.MODELS=${JSON.stringify(MODELS)};`;
 const KINDS_USED = Object.keys(KINDS).filter((k) => MODELS.some((m) => m.kind === k));
 
@@ -586,8 +602,8 @@ write("compare/index.html", layout({
   scripts: modelsJs,
   jsonld: [breadcrumbLd([["Home", "/"], ["Compare", "/compare/"]])],
   body: `<div class="wrap" style="padding-top:24px"><h1>Compare AI models</h1>
-<p class="lede">Pick up to three models. The link updates as you go, so you can share the comparison.</p>
-<div class="compare-pickers"><select aria-label="Model 1"></select><select aria-label="Model 2"></select><select aria-label="Model 3"></select></div>
+<p class="lede">Pick up to four models. The link updates as you go, so you can share the comparison.</p>
+<div class="compare-pickers"><select aria-label="Model 1"></select><select aria-label="Model 2"></select><select aria-label="Model 3"></select><select aria-label="Model 4"></select></div>
 <div id="compare-out"></div>
 ${shareRow(`${SITE.url}/compare/`, "Side-by-side AI model comparison")}</div>`,
 }));
@@ -679,19 +695,19 @@ write("share/index.html", layout({
 <h1>Share &amp; credit</h1>
 <p class="lede">Found Vibe Thinking useful? The best way to help is a link. Every link helps more people find this free, plain-English guide, and keeps it up to date.</p>
 
-<h2>1. Share the site</h2>
+<h2 id="share">1. Share the site</h2>
 <p>Copy the link and send it to a friend or colleague, or post it wherever you talk about AI.</p>
 <div class="share-hero">${shareRow(SITE.url + "/", "Every major AI model explained in plain English: who makes it, where, and how open it is", true)}</div>
 <p class="muted small">Sharing a particular model or guide? Each page has its own share buttons at the bottom.</p>
 
-<h2>2. Using our info? Credit us</h2>
+<h2 id="credit">2. Using our info? Credit us</h2>
 <p>If you quote our facts in an article, report, video, school project or post, please add a credit line and a link. Copy whichever fits:</p>
 ${creditBox("Short credit", `Source: Vibe Thinking (${SITE.url.replace("https://", "")})`)}
 ${creditBox("Full credit", `Vibe Thinking, "The plain-English guide to AI models", ${SITE.url}/, accessed ${fmtDate(SITE.updated)}.`)}
 ${creditBox("For your website (HTML link)", `<a href="${SITE.url}/">Vibe Thinking: the plain-English guide to AI models</a>`)}
 <p class="muted small">Each model page also has its own ready-made credit line, under "Using this info? Credit us".</p>
 
-<h2>3. Help us keep it right</h2>
+<h2 id="fix">3. Help us keep it right</h2>
 <p>Spotted a wrong price, an outdated spec or a missing model? <a href="/support/?subject=Correction">Tell us</a>. Corrections make the guide better for everyone.</p>
 </article></div>`,
 }));

@@ -25,7 +25,7 @@ img { max-width: 100%; }
 /* Header */
 .site-header { position: sticky; top: 0; z-index: 10; background: rgba(11,13,18,.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; gap: 16px; }
-.logo { font-family: var(--serif); font-size: 21px; color: var(--text); letter-spacing: .3px; font-weight: 600; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 21px; color: var(--text); letter-spacing: .3px; font-weight: 600; }
 .logo span { color: var(--accent); }
 .logo:hover { text-decoration: none; }
 .nav { display: flex; gap: 22px; font-size: 15px; }
@@ -280,3 +280,7 @@ a.card.type-card > .badge, a.card.company-card > .badge, a.card.company-card .to
 .share-hero .share { margin: 14px 0 10px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .share-hero [data-copy-link] { background: var(--accent); color: #0b0d12; border-color: var(--accent); font-weight: 700; padding: 9px 20px; }
 .cite-why { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.logo svg { flex: none; border-radius: 8px; }
+.logo .wm { font-weight: inherit; white-space: nowrap; }
+.nav a, .nav-item > a { white-space: nowrap; }
+@media (min-width: 921px) and (max-width: 1200px) { .nav { gap: 14px; font-size: 14px; } }
