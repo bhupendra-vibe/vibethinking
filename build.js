@@ -760,4 +760,38 @@ fs.writeFileSync(path.join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE.url}${u}</loc><lastmod>${SITE.updated}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 
-console.log(`Built ${pages.length} pages + sitemap.xml + robots.txt → dist/`);
+// ── llms.txt: a plain summary of the site for AI search tools (llmstxt.org format) ──
+const llms = [
+  `# ${SITE.name}`,
+  ``,
+  `> ${SITE.description}`,
+  ``,
+  `Independent, plain-English guide to AI language models (LLMs). Every model is sorted by how open it is: frontier (flagship closed models from Anthropic, Google, OpenAI and xAI), proprietary (closed models from other companies), open-weight (downloadable weights, training data not released) and open-source (weights, training data and code all released). Every model page names the company, its country and official website, and links to the developer's own source with the date we last checked it. Data last reviewed ${SITE.updated}.`,
+  ``,
+  `## Key pages`,
+  `- [All models](${SITE.url}/models/): searchable directory of every model we track`,
+  `- [Compare models](${SITE.url}/compare/): side-by-side specs`,
+  `- [Companies](${SITE.url}/companies/): who makes each model`,
+  `- [Countries](${SITE.url}/countries/): models by country of origin`,
+  `- [Glossary](${SITE.url}/glossary/): plain-English definitions of AI terms`,
+  `- [How we choose models](${SITE.url}/how-we-choose-models/): inclusion rules and how facts are checked`,
+  ``,
+  `## Guides`,
+  ...GUIDES.map((g) => `- [${g.title}](${SITE.url}/guides/${g.slug}/): ${g.description}`),
+  ``,
+  `## Models`,
+  ...byReleased.map((m) => `- [${m.name}](${SITE.url}/models/${m.slug}/): ${TYPES[m.type].label} model by ${m.developer} (${m.country})${m.released ? `, released ${m.released}` : ""}. ${m.license}.`),
+  ``,
+  `## Companies`,
+  ...companyList.map((c) => `- [${c.name}](${SITE.url}/companies/${c.id}/): ${c.country}. ${c.about}`),
+  ``,
+  `## Optional`,
+  `- [About](${SITE.url}/about/)`,
+  `- [Support](${SITE.url}/support/): report an error or suggest a model`,
+  ``,
+  `Disclaimer: ${DISCLAIMER}`,
+  ``,
+].join("\n");
+fs.writeFileSync(path.join(OUT, "llms.txt"), llms);
+
+console.log(`Built ${pages.length} pages + sitemap.xml + robots.txt + llms.txt → dist/`);
