@@ -56,7 +56,7 @@ h3 { font-size: 20px; margin: 28px 0 8px; }
 .small { font-size: 14px; }
 
 /* Hero */
-.hero { padding: 84px 0 56px; background: radial-gradient(900px 420px at 15% -10%, rgba(124,156,255,.18), transparent 60%), radial-gradient(700px 380px at 95% 10%, rgba(180,140,255,.12), transparent 60%); border-bottom: 1px solid var(--line); }
+.hero { padding: 40px 0 48px; background: radial-gradient(900px 420px at 15% -10%, rgba(124,156,255,.18), transparent 60%), radial-gradient(700px 380px at 95% 10%, rgba(180,140,255,.12), transparent 60%); border-bottom: 1px solid var(--line); }
 .hero .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 .btn { display: inline-block; padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 15px; border: 1px solid var(--line); color: var(--text); background: var(--card); }
 .btn:hover { text-decoration: none; border-color: var(--accent); }
@@ -119,9 +119,9 @@ td:first-child { white-space: nowrap; }
 .empty { padding: 30px; text-align: center; color: var(--muted); }
 
 /* Model page */
-.crumbs { font-size: 14px; color: var(--muted); margin: 26px 0 0; }
+.crumbs { font-size: 14px; color: var(--muted); margin: 16px 0 0; }
 .crumbs a { color: var(--muted); }
-.model-head { padding: 26px 0 30px; border-bottom: 1px solid var(--line); }
+.model-head { padding: 16px 0 28px; border-bottom: 1px solid var(--line); }
 .model-head .meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
 .layout { display: grid; grid-template-columns: 1fr 340px; gap: 40px; padding: 10px 0 60px; }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
@@ -269,3 +269,6 @@ a.card.type-card, a.card.company-card { display: flex; flex-direction: column; }
 
 /* Phones: hero buttons share one width */
 @media (max-width: 640px) { .hero .cta { display: grid; grid-template-columns: 1fr; gap: 10px; } .hero .cta .btn { text-align: center; margin: 0; } }
+
+/* Phones: even tighter top spacing */
+@media (max-width: 640px) { .hero { padding: 24px 0 36px; } }

@@ -474,7 +474,7 @@ write("models/index.html", layout({
     "@context": "https://schema.org", "@type": "ItemList", name: "AI models",
     itemListElement: MODELS.map((m, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE.url}/models/${m.slug}/`, name: m.name })),
   }],
-  body: `<div class="wrap" style="padding-top:40px">
+  body: `<div class="wrap" style="padding-top:24px">
 <h1>AI model directory</h1>
 <p class="lede">Search and filter every model we track. Click a column to sort, or a model to read its full profile.</p>
 <div class="toolbar">
@@ -582,7 +582,7 @@ write("compare/index.html", layout({
   current: "/compare/",
   scripts: modelsJs,
   jsonld: [breadcrumbLd([["Home", "/"], ["Compare", "/compare/"]])],
-  body: `<div class="wrap" style="padding-top:40px"><h1>Compare AI models</h1>
+  body: `<div class="wrap" style="padding-top:24px"><h1>Compare AI models</h1>
 <p class="lede">Pick up to three models. The link updates as you go, so you can share the comparison.</p>
 <div class="compare-pickers"><select aria-label="Model 1"></select><select aria-label="Model 2"></select><select aria-label="Model 3"></select></div>
 <div id="compare-out"></div>
@@ -602,7 +602,7 @@ write("companies/index.html", layout({
   pathname: "/companies/",
   current: "/companies/",
   jsonld: [breadcrumbLd([["Home", "/"], ["Companies", "/companies/"]])],
-  body: `<div class="wrap" style="padding-top:40px"><h1>AI companies and labs</h1>
+  body: `<div class="wrap" style="padding-top:24px"><h1>AI companies and labs</h1>
 <p class="lede">Who makes each model, where they're based, and how open their releases are. Many companies release models in more than one category.</p>
 <div class="grid four" style="margin-top:28px">${companyList.map((c) => `<a class="card company-card" href="/companies/${c.id}/">
   <div class="top"><span class="country" title="${esc(c.country)}">${esc(c.code)}</span><span class="dev">${esc(c.country)}</span></div>
@@ -652,7 +652,7 @@ write("countries/index.html", layout({
   pathname: "/countries/",
   current: "/countries/",
   jsonld: [breadcrumbLd([["Home", "/"], ["Countries", "/countries/"]])],
-  body: `<div class="wrap" style="padding-top:40px"><h1>AI models by country</h1>
+  body: `<div class="wrap" style="padding-top:24px"><h1>AI models by country</h1>
 <p class="lede">Where today's AI models come from. A model's country is where the company that made it is based. Labs split across two countries (like Google DeepMind) appear under both.</p>
 <div class="country-strip">${countryList.map((k) => `<a href="#${k.id}"><span class="country">${esc(k.code)}</span> ${esc(k.name)} <b>${k.models.length}</b></a>`).join("")}</div>
 ${countryList.map((k) => {
@@ -675,7 +675,7 @@ write("glossary/index.html", layout({
     "@context": "https://schema.org", "@type": "DefinedTermSet", name: "Vibe Thinking AI glossary", url: `${SITE.url}/glossary/`,
     hasDefinedTerm: GLOSSARY.map((g) => ({ "@type": "DefinedTerm", name: g.term, description: g.short, url: `${SITE.url}/glossary/#${g.id}` })),
   }],
-  body: `<div class="wrap"><article class="article" style="padding-top:40px"><h1>Glossary</h1>
+  body: `<div class="wrap"><article class="article" style="padding-top:24px"><h1>Glossary</h1>
 <p class="lede">The jargon you'll meet on this site, in plain English. Across the site, underlined terms show these definitions when you hover over or tap them.</p>
 <div class="toc"><b>Terms</b><p>${[...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term)).map((g) => `<a href="#${g.id}">${esc(g.term)}</a>`).join(" · ")}</p></div>
 <dl class="glossary">${[...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term)).map((g) => `<div class="gterm" id="${g.id}"><dt>${esc(g.term)}</dt><dd><p>${esc(g.short)}</p>${g.long ? `<p class="muted">${esc(g.long)}</p>` : ""}</dd></div>`).join("")}</dl>
@@ -688,7 +688,7 @@ write("guides/index.html", layout({
   description: "Plain-English guides to AI models: open vs closed, running models locally, and choosing the right model.",
   pathname: "/guides/",
   current: "/guides/",
-  body: `<div class="wrap" style="padding-top:40px"><h1>Guides</h1><p class="lede">Short, practical explainers. No jargon without a definition.</p>
+  body: `<div class="wrap" style="padding-top:24px"><h1>Guides</h1><p class="lede">Short, practical explainers. No jargon without a definition.</p>
 <div class="grid three" style="margin-top:28px">${GUIDES.map((g) => `<a class="card" href="/guides/${g.slug}/"><span class="eyebrow">Guide</span><h3>${esc(g.short)}</h3><p>${esc(g.description)}</p></a>`).join("")}</div></div>`,
 }));
 for (const g of GUIDES) {
@@ -715,7 +715,7 @@ write("about/index.html", layout({
   description: "About Vibe Thinking: an independent, plain-English guide to frontier, proprietary, open-weight and open-source AI models.",
   pathname: "/about/",
   current: "/about/",
-  body: `<div class="wrap"><article class="article" style="padding-top:40px"><h1>About Vibe Thinking</h1>
+  body: `<div class="wrap"><article class="article" style="padding-top:24px"><h1>About Vibe Thinking</h1>
 <p>Vibe Thinking is an independent guide to AI models. We explain what each model is, who made it, how open it really is, and what it's good for, without the hype.</p>
 <h2>How we collect data</h2><p>Every spec comes from the developer's own announcement, model card or documentation, and each model page links to its source with the date we last checked it. Where a developer hasn't published a figure (parameter counts for most closed models, for example), we say so rather than guess.</p>
 <h2>How we classify models</h2><p><b>Frontier</b>: the flagship closed models from Anthropic, Google, OpenAI and xAI. <b>Proprietary</b>: closed models from every other company. <b>Open-weight</b>: downloadable weights, training data not released. <b>Open-source</b>: weights, data and code all public under an open licence. Each model is classified by how <i>it</i> is released, so one company can appear in several categories. <a href="/guides/frontier-vs-open-weight-vs-open-source/">Read the full explanation.</a></p>
@@ -733,7 +733,7 @@ write("how-we-choose-models/index.html", layout({
   pathname: "/how-we-choose-models/",
   current: "/how-we-choose-models/",
   jsonld: [breadcrumbLd([["Home", "/"], ["How we choose models", "/how-we-choose-models/"]])],
-  body: `<div class="wrap"><article class="article" style="padding-top:40px">
+  body: `<div class="wrap"><article class="article" style="padding-top:24px">
 <h1>How we choose models</h1>
 <p class="lede">We keep this list short on purpose. Here's what gets a model in, what keeps one out, and how we keep the facts right.</p>
 
@@ -789,7 +789,7 @@ write("support/index.html", layout({
   pathname: "/support/",
   current: "/support/",
   jsonld: [breadcrumbLd([["Home", "/"], ["Support", "/support/"]])],
-  body: `<div class="wrap"><div class="article" style="padding-top:40px">
+  body: `<div class="wrap"><div class="article" style="padding-top:24px">
 <h1>Support</h1>
 <p class="lede">Found a wrong spec, want a model added, or have a question? Send us a message and we'll reply by email.</p>
 <p class="note">Suggesting a model? Please read <a href="/how-we-choose-models/">how we choose models</a> first. We only list models that are in real use.</p>
