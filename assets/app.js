@@ -106,3 +106,74 @@
     draw();
   }
 })();
+
+// ── For-sale popup + contact forms ──
+(function () {
+  var dlg = document.getElementById("offer-dialog");
+  function openOffer() {
+    if (!dlg) return;
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    var f = dlg.querySelector("input[name=email]"); if (f) f.focus();
+  }
+  function closeOffer() { if (dlg) { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); } }
+  document.querySelectorAll("[data-open-offer]").forEach(function (b) { b.addEventListener("click", openOffer); });
+  document.querySelectorAll("[data-close-offer]").forEach(function (b) { b.addEventListener("click", closeOffer); });
+  if (dlg) dlg.addEventListener("click", function (e) { if (e.target === dlg) closeOffer(); }); // click on backdrop
+  if (location.hash === "#offer") openOffer();
+
+  var KEY = document.body.getAttribute("data-forms-key") || "";
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  document.querySelectorAll(".vt-form").forEach(function (form) {
+    var status = form.querySelector(".form-status"), btn = form.querySelector("button[type=submit]");
+    function say(msg, cls) { status.textContent = msg; status.className = "form-status " + (cls || ""); }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var kind = form.getAttribute("data-kind"), data = {}, bad = null;
+      Array.prototype.forEach.call(form.elements, function (el) {
+        if (!el.name || el.type === "submit") return;
+        if (el.type === "checkbox") { data[el.name] = el.checked; return; }
+        var v = el.value.trim(); data[el.name] = v;
+        var invalid = (el.required && !v) || (el.name === "email" && v && !EMAIL_RE.test(v));
+        el.setAttribute("aria-invalid", invalid ? "true" : "false");
+        if (invalid && !bad) bad = el;
+      });
+      if (bad) { say(bad.name === "email" ? "Please enter a valid email address." : "Please fill in the required fields.", "err"); bad.focus(); return; }
+      if (data.botcheck) return; // honeypot: silently drop bots
+      if (!KEY) { say("The form isn't connected yet. Please try again later.", "err"); return; }
+
+      var payload = {
+        access_key: KEY,
+        botcheck: false,
+        email: data.email,
+        from_name: "Vibe Thinking website",
+        replyto: data.email,
+        page: location.href
+      };
+      if (kind === "offer") {
+        payload.subject = "[vibethinking.me] Purchase offer: $" + data.quote.replace(/^\$/, "");
+        payload.name = data.name || "(not given)";
+        payload.offer_usd = data.quote;
+        payload.message = data.message || "(no comment)";
+      } else {
+        payload.subject = "[Vibe Thinking support] " + data.subject;
+        payload.message = data.message;
+      }
+
+      btn.disabled = true; say("Sending…");
+      fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.success, j: j }; }); })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.j.message || "Send failed");
+          form.reset();
+          say(kind === "offer" ? "Thanks! Your offer has been sent. We'll reply by email." : "Thanks! Your message has been sent. We'll reply by email.", "ok");
+        })
+        .catch(function () { say("Sorry, that didn't send. Please try again in a minute.", "err"); })
+        .then(function () { btn.disabled = false; });
+    });
+  });
+})();

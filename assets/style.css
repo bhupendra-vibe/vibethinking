@@ -149,3 +149,37 @@ section.block { padding: 20px 0 10px; }
 .site-footer a { color: var(--muted); display: block; padding: 3px 0; }
 .site-footer a:hover { color: var(--text); }
 .acquire { margin-top: 30px; padding: 18px 22px; border: 1px dashed var(--line); border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+/* Header right side + For-sale tab */
+.head-right { display: flex; align-items: center; gap: 18px; }
+.sale-tab { background: linear-gradient(135deg, #f5b14c, #ff7a59); color: #1a1206; border: 0; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .3px; cursor: pointer; white-space: nowrap; box-shadow: 0 0 0 0 rgba(245,177,76,.5); animation: salePulse 2.8s ease-out 1.2s 3; }
+.sale-tab:hover { filter: brightness(1.08); }
+.sale-tab::before { content: "● "; font-size: 10px; vertical-align: 1px; }
+@keyframes salePulse { 0% { box-shadow: 0 0 0 0 rgba(245,177,76,.55); } 100% { box-shadow: 0 0 0 12px rgba(245,177,76,0); } }
+@media (prefers-reduced-motion: reduce) { .sale-tab { animation: none; } }
+.linklike { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; }
+.linklike:hover { text-decoration: underline; }
+button.btn { cursor: pointer; font-family: inherit; }
+
+/* Offer dialog */
+dialog#offer-dialog { width: min(520px, calc(100% - 32px)); max-height: calc(100vh - 40px); overflow: auto; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 18px; padding: 28px; }
+dialog#offer-dialog::backdrop { background: rgba(5,6,10,.72); backdrop-filter: blur(3px); }
+dialog#offer-dialog h2 { margin: 4px 0 8px; }
+.dialog-close { position: absolute; top: 12px; right: 14px; background: none; border: 0; color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer; }
+.dialog-close:hover { color: var(--text); }
+
+/* Forms */
+.vt-form { display: grid; gap: 14px; margin-top: 18px; }
+.vt-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.vt-form input, .vt-form textarea { background: var(--bg2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 11px 13px; font: inherit; font-weight: 400; font-size: 15px; width: 100%; }
+.vt-form textarea { resize: vertical; }
+.vt-form input:focus, .vt-form textarea:focus { outline: none; border-color: var(--accent); }
+.vt-form [aria-invalid="true"] { border-color: #ff6b6b; }
+.vt-form .btn { justify-self: start; }
+.vt-form .btn[disabled] { opacity: .6; cursor: wait; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.form-status { margin: 0; font-size: 14px; min-height: 1.4em; }
+.form-status.ok { color: var(--open-source); }
+.form-status.err { color: #ff8a8a; }
+.form-card { margin-top: 24px; }
+@media (max-width: 760px) { .head-right { gap: 10px; } .sale-tab { padding: 6px 11px; } }

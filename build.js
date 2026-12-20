@@ -10,9 +10,30 @@ const SITE = {
   tagline: "The plain-English guide to AI models",
   description:
     "Compare frontier, open-weight and open-source AI models in plain English: specs, licences, context windows, prices and which one to use.",
-  contact: "hello@vibethinking.me", // ← change to the inbox you want buyers and readers to use
   updated: "2026-12-20",
+  // Form delivery: Web3Forms access key. It routes messages to the owner's
+  // inbox WITHOUT the address ever appearing in the site or this repo.
+  // Set WEB3FORMS_KEY as an environment variable in Cloudflare Pages
+  // (Settings → Variables and secrets). Never put an email address here.
+  formsKey: process.env.WEB3FORMS_KEY || "",
 };
+
+// Shared form markup. kind = "support" | "offer"
+function contactForm(kind) {
+  const offer = kind === "offer";
+  return `<form class="vt-form" data-kind="${kind}" novalidate>
+  <label><span>Your email <span class="muted small">(so we can reply)</span></span><input type="email" name="email" required autocomplete="email" maxlength="200"></label>
+  ${offer
+    ? `<label><span>Your name <span class="muted small">(optional)</span></span><input type="text" name="name" autocomplete="name" maxlength="120"></label>
+  <label><span>Your offer (USD)</span><input type="text" name="quote" required inputmode="decimal" placeholder="e.g. 2,500" maxlength="40"></label>
+  <label><span>Comment</span><textarea name="message" rows="4" maxlength="4000" placeholder="Anything you'd like us to know: timeline, plans for the site, questions…"></textarea></label>`
+    : `<label><span>Subject</span><input type="text" name="subject" required maxlength="150"></label>
+  <label><span>Message</span><textarea name="message" rows="6" required maxlength="4000"></textarea></label>`}
+  <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="btn primary" type="submit">${offer ? "Send offer" : "Send message"}</button>
+  <p class="form-status" role="status" aria-live="polite"></p>
+</form>`;
+}
 
 const OUT = path.join(__dirname, "dist");
 const TYPES = {
@@ -60,7 +81,7 @@ const byReleased = [...MODELS].sort((a, b) => (b.released || "9999").localeCompa
 function layout({ title, description, pathname, body, jsonld = [], current = "", scripts = "" }) {
   const canonical = SITE.url + pathname;
   const fullTitle = pathname === "/" ? `${SITE.name}: ${SITE.tagline}` : `${title} | ${SITE.name}`;
-  const nav = [["/models/", "Models"], ["/compare/", "Compare"], ["/guides/", "Guides"], ["/about/", "About"]];
+  const nav = [["/models/", "Models"], ["/compare/", "Compare"], ["/guides/", "Guides"], ["/about/", "About"], ["/support/", "Support"]];
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -80,12 +101,22 @@ function layout({ title, description, pathname, body, jsonld = [], current = "",
 <link rel="stylesheet" href="/assets/style.css">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
 </head>
-<body>
+<body data-forms-key="${esc(SITE.formsKey)}">
 <header class="site-header"><div class="wrap">
   <a class="logo" href="/">Vibe<span>Thinking</span></a>
-  <button class="nav-toggle" aria-expanded="false" aria-label="Menu">Menu</button>
-  <nav class="nav">${nav.map(([h, l]) => `<a href="${h}"${current === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
+  <div class="head-right">
+    <button class="sale-tab" type="button" data-open-offer>For sale</button>
+    <button class="nav-toggle" aria-expanded="false" aria-label="Menu">Menu</button>
+    <nav class="nav">${nav.map(([h, l]) => `<a href="${h}"${current === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
+  </div>
 </div></header>
+<dialog id="offer-dialog" aria-labelledby="offer-title">
+  <button class="dialog-close" type="button" aria-label="Close" data-close-offer>×</button>
+  <p class="eyebrow">Acquisition</p>
+  <h2 id="offer-title">vibethinking.me is for sale</h2>
+  <p class="muted">The domain and this site (content, model database and build system) are available. Tell us what you'd offer and we'll get back to you.</p>
+  ${contactForm("offer")}
+</dialog>
 <main>
 ${body}
 </main>
@@ -94,9 +125,9 @@ ${body}
     <div><a class="logo" href="/">Vibe<span>Thinking</span></a><p>${SITE.tagline}. Independent, no hype, updated as models ship.</p><p class="small">Data last reviewed ${fmtDate(SITE.updated)}.</p></div>
     <div><h4>Models</h4>${Object.entries(TYPES).map(([, t]) => `<a href="/${t.slug}/">${t.long}</a>`).join("")}<a href="/models/">All models</a></div>
     <div><h4>Guides</h4>${GUIDES.map((g) => `<a href="/guides/${g.slug}/">${esc(g.short)}</a>`).join("")}</div>
-    <div><h4>Site</h4><a href="/compare/">Compare models</a><a href="/about/">About</a><a href="mailto:${SITE.contact}">Contact</a></div>
+    <div><h4>Site</h4><a href="/compare/">Compare models</a><a href="/about/">About</a><a href="/support/">Support</a></div>
   </div>
-  <div class="acquire"><span><b>Interested in acquiring vibethinking.me?</b> The domain and site are available.</span><a class="btn" href="mailto:${SITE.contact}?subject=vibethinking.me%20acquisition">Make an enquiry</a></div>
+  <div class="acquire"><span><b>Interested in acquiring vibethinking.me?</b> The domain and site are available.</span><button class="btn" type="button" data-open-offer>Make an offer</button></div>
   <p class="small" style="margin-top:22px">© ${new Date(SITE.updated).getFullYear()} ${SITE.name}. Model names and trademarks belong to their owners. Specs come from each developer's own announcements: check the source link before relying on them.</p>
 </div></footer>
 <script>${scripts}</script>
@@ -426,9 +457,24 @@ write("about/index.html", layout({
 <p>Vibe Thinking is an independent guide to AI models. We explain what each model is, who made it, how open it really is, and what it's good for, without the hype.</p>
 <h2>How we collect data</h2><p>Every spec comes from the developer's own announcement, model card or documentation, and each model page links to its source with the date we last checked it. Where a developer hasn't published a figure (parameter counts for most closed models, for example), we say so rather than guess.</p>
 <h2>How we classify models</h2><p><b>Frontier</b>: closed, top-capability models served only through an API or app. <b>Open-weight</b>: downloadable weights, training data not released. <b>Open-source</b>: weights, data and code all public under an open licence. <a href="/guides/frontier-vs-open-weight-vs-open-source/">Read the full explanation.</a></p>
-<h2>Spotted an error?</h2><p>Email <a href="mailto:${SITE.contact}">${SITE.contact}</a> and we'll fix it.</p>
-<h2>Acquisition</h2><p>The vibethinking.me domain and this site are available for acquisition. <a href="mailto:${SITE.contact}?subject=vibethinking.me%20acquisition">Get in touch</a>.</p>
+<h2>Spotted an error?</h2><p>Tell us on the <a href="/support/">support page</a> and we'll fix it.</p>
+<h2>Acquisition</h2><p>The vibethinking.me domain and this site are available for acquisition. <button class="linklike" type="button" data-open-offer>Make an offer</button>.</p>
 </article></div>`,
+}));
+
+// ── Support ──
+write("support/index.html", layout({
+  title: "Support",
+  description: "Contact Vibe Thinking: report a mistake, suggest a model to add, or ask a question.",
+  pathname: "/support/",
+  current: "/support/",
+  jsonld: [breadcrumbLd([["Home", "/"], ["Support", "/support/"]])],
+  body: `<div class="wrap"><div class="article" style="padding-top:40px">
+<h1>Support</h1>
+<p class="lede">Found a wrong spec, want a model added, or have a question? Send us a message and we'll reply by email.</p>
+<div class="card form-card">${contactForm("support")}</div>
+<p class="muted small" style="margin-top:18px">Interested in buying the site instead? <button class="linklike" type="button" data-open-offer>Make an offer</button>.</p>
+</div></div>`,
 }));
 
 // ── 404 ──
