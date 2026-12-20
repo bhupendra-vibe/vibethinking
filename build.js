@@ -176,7 +176,7 @@ const byReleased = [...MODELS].sort((a, b) => (b.released || "9999").localeCompa
 function layout({ title, description, pathname, body, jsonld = [], current = "", scripts = "", terms = true }) {
   const canonical = SITE.url + pathname;
   const fullTitle = pathname === "/" ? `${SITE.name}: ${SITE.tagline}` : `${title} | ${SITE.name}`;
-  const nav = [["/models/", "Models"], ["/companies/", "Companies"], ["/compare/", "Compare"], ["/guides/", "Guides"], ["/glossary/", "Glossary"], ["/support/", "Support"]];
+  const nav = [["/models/", "Models"], ["/companies/", "Companies"], ["/countries/", "Countries"], ["/compare/", "Compare"], ["/guides/", "Guides"], ["/glossary/", "Glossary"], ["/support/", "Support"]];
   // Link glossary terms in the page body, and ship the definitions it needs
   // (plus every term a badge on the page can point to).
   const linked = terms ? linkTerms(body) : { html: body, used: new Set() };
@@ -207,11 +207,8 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 <body>
 <header class="site-header"><div class="wrap">
   <a class="logo" href="/">Vibe<span>Thinking</span></a>
-  <div class="head-right">
-    <button class="sale-tab" type="button" data-open-offer>For sale</button>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="ico" aria-hidden="true">☰</span><span class="lbl">Menu</span></button>
-    <nav class="nav" id="site-nav">${nav.map(([h, l]) => `<a href="${h}"${current === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
-  </div>
+  <nav class="nav" id="site-nav" aria-label="Main">${nav.map(([h, l]) => `<a href="${h}"${current === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
+  <button class="sale-tab" type="button" data-open-offer>For sale</button>
 </div></header>
 <dialog id="offer-dialog" aria-labelledby="offer-title">
   <button class="dialog-close" type="button" aria-label="Close" data-close-offer>×</button>
@@ -228,7 +225,7 @@ ${body}
     <div><a class="logo" href="/">Vibe<span>Thinking</span></a><p>${SITE.tagline}. Independent, no hype, updated as models ship.</p><p class="small">Data last reviewed ${fmtDate(SITE.updated)}.</p></div>
     <div><h4>Models</h4>${Object.entries(TYPES).map(([, t]) => `<a href="/${t.slug}/">${t.long}</a>`).join("")}<a href="/models/">All models</a></div>
     <div><h4>Guides</h4>${GUIDES.map((g) => `<a href="/guides/${g.slug}/">${esc(g.short)}</a>`).join("")}</div>
-    <div><h4>Site</h4><a href="/companies/">Companies</a><a href="/compare/">Compare models</a><a href="/glossary/">Glossary</a><a href="/about/">About</a><a href="/support/">Support</a></div>
+    <div><h4>Site</h4><a href="/companies/">Companies</a><a href="/countries/">Countries</a><a href="/compare/">Compare models</a><a href="/glossary/">Glossary</a><a href="/about/">About</a><a href="/support/">Support</a></div>
   </div>
   <div class="acquire"><span><b>Interested in acquiring vibethinking.me?</b> The domain and site are available.</span><button class="btn" type="button" data-open-offer>Make an offer</button></div>
   <p class="small" style="margin-top:22px">© ${new Date(SITE.updated).getFullYear()} ${SITE.name}. Model names and trademarks belong to their owners. Specs come from each developer's own announcements: check the source link before relying on them.</p>
@@ -579,6 +576,38 @@ ${Object.entries(TYPES).filter(([k]) => c.models.some((m) => m.type === k)).map(
 </div>`,
   }));
 }
+
+// ── Countries ──
+const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const countryMap = new Map();
+for (const c of companyList) {
+  const names = c.country.split(" / "), codes = c.code.split(" · ");
+  names.forEach((name, i) => {
+    if (!countryMap.has(name)) countryMap.set(name, { name, code: codes[i] || codes[0], companies: [] });
+    countryMap.get(name).companies.push(c);
+  });
+}
+const countryList = [...countryMap.values()]
+  .map((k) => ({ ...k, id: slugify(k.name), models: [...new Set(k.companies.flatMap((c) => c.models))] }))
+  .sort((a, b) => b.models.length - a.models.length || a.name.localeCompare(b.name));
+
+write("countries/index.html", layout({
+  title: "AI Models by Country: Who Builds AI Where",
+  description: `AI models grouped by country of origin: ${countryList.map((k) => `${k.name} (${k.models.length})`).join(", ")}. See each country's AI companies and how open their models are.`,
+  pathname: "/countries/",
+  current: "/countries/",
+  jsonld: [breadcrumbLd([["Home", "/"], ["Countries", "/countries/"]])],
+  body: `<div class="wrap" style="padding-top:40px"><h1>AI models by country</h1>
+<p class="lede">Where today's AI models come from. A model's country is where the company that made it is based. Labs split across two countries (like Google DeepMind) appear under both.</p>
+<div class="country-strip">${countryList.map((k) => `<a href="#${k.id}"><span class="country">${esc(k.code)}</span> ${esc(k.name)} <b>${k.models.length}</b></a>`).join("")}</div>
+${countryList.map((k) => {
+  const counts = Object.entries(TYPES).map(([t, v]) => [v.label, k.models.filter((m) => m.type === t).length]).filter(([, n]) => n);
+  return `<section class="block country-block" id="${k.id}"><h2><span class="country">${esc(k.code)}</span> ${esc(k.name)}</h2>
+<p class="muted">${k.models.length} model${k.models.length > 1 ? "s" : ""} from ${k.companies.length} compan${k.companies.length > 1 ? "ies" : "y"}: ${counts.map(([l, n]) => `${n} ${l.toLowerCase()}`).join(", ")}.</p>
+<div class="grid three">${k.companies.map((c) => `<a class="card company-card" href="/companies/${c.id}/"><h3>${esc(c.name)}</h3><p>${esc(c.about)}</p>
+<p class="badges">${typesOf(c).map(badge).join(" ")}</p><p style="margin-top:10px;color:var(--accent)">${c.models.length} model${c.models.length > 1 ? "s" : ""} →</p></a>`).join("")}</div></section>`;
+}).join("")}</div>`,
+}));
 
 // ── Glossary ──
 write("glossary/index.html", layout({
