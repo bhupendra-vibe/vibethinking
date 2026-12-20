@@ -48,6 +48,8 @@ for (const m of MODELS) {
   Object.assign(m, { developer: co.name, country: co.country, countryCode: co.code, companyUrl: co.url });
 }
 
+const DISCLAIMER = "For information only. Vibe Thinking is an independent guide, not professional, legal, financial or investment advice. AI models change fast: specs, prices and licences can change without notice. Always check the developer's official page and licence, and do your own research before you use, buy or build on any model.";
+
 const SITE = {
   name: "Vibe Thinking",
   url: "https://vibethinking.me",
@@ -225,10 +227,11 @@ ${body}
     <div><a class="logo" href="/">Vibe<span>Thinking</span></a><p>${SITE.tagline}. Independent, no hype, updated as models ship.</p><p class="small">Data last reviewed ${fmtDate(SITE.updated)}.</p></div>
     <div><h4>Models</h4>${Object.entries(TYPES).map(([, t]) => `<a href="/${t.slug}/">${t.long}</a>`).join("")}<a href="/models/">All models</a></div>
     <div><h4>Guides</h4>${GUIDES.map((g) => `<a href="/guides/${g.slug}/">${esc(g.short)}</a>`).join("")}</div>
-    <div><h4>Site</h4><a href="/companies/">Companies</a><a href="/countries/">Countries</a><a href="/compare/">Compare models</a><a href="/glossary/">Glossary</a><a href="/about/">About</a><a href="/support/">Support</a></div>
+    <div><h4>Site</h4><a href="/companies/">Companies</a><a href="/countries/">Countries</a><a href="/compare/">Compare models</a><a href="/glossary/">Glossary</a><a href="/how-we-choose-models/">How we choose models</a><a href="/about/">About</a><a href="/support/">Support</a></div>
   </div>
   <div class="acquire"><span><b>Interested in acquiring vibethinking.me?</b> The domain and site are available.</span><button class="btn" type="button" data-open-offer>Make an offer</button></div>
-  <p class="small" style="margin-top:22px">© ${new Date(SITE.updated).getFullYear()} ${SITE.name}. Model names and trademarks belong to their owners. Specs come from each developer's own announcements: check the source link before relying on them.</p>
+  <p class="small disclaimer" style="margin-top:22px"><b>Disclaimer:</b> ${DISCLAIMER}</p>
+  <p class="small">© ${new Date(SITE.updated).getFullYear()} ${SITE.name}. Model names and trademarks belong to their owners.</p>
 </div></footer>
 <script>${scripts}</script>
 <script src="/assets/app.js" defer></script>
@@ -663,8 +666,66 @@ write("about/index.html", layout({
 <p>Vibe Thinking is an independent guide to AI models. We explain what each model is, who made it, how open it really is, and what it's good for, without the hype.</p>
 <h2>How we collect data</h2><p>Every spec comes from the developer's own announcement, model card or documentation, and each model page links to its source with the date we last checked it. Where a developer hasn't published a figure (parameter counts for most closed models, for example), we say so rather than guess.</p>
 <h2>How we classify models</h2><p><b>Frontier</b>: the flagship closed models from Anthropic, Google, OpenAI and xAI. <b>Proprietary</b>: closed models from every other company. <b>Open-weight</b>: downloadable weights, training data not released. <b>Open-source</b>: weights, data and code all public under an open licence. Each model is classified by how <i>it</i> is released, so one company can appear in several categories. <a href="/guides/frontier-vs-open-weight-vs-open-source/">Read the full explanation.</a></p>
+<h2>Which models we include</h2><p>We keep the list short on purpose: a model is listed only if people actually use it, and we show the newest version of each. <a href="/how-we-choose-models/">Read how we choose models.</a></p>
 <h2>Spotted an error?</h2><p>Tell us on the <a href="/support/">support page</a> and we'll fix it.</p>
+<h2>Disclaimer</h2><p>${DISCLAIMER}</p>
 <h2>Acquisition</h2><p>The vibethinking.me domain and this site are available for acquisition. <button class="linklike" type="button" data-open-offer>Make an offer</button>.</p>
+</article></div>`,
+}));
+
+// ── How we choose models ──
+write("how-we-choose-models/index.html", layout({
+  title: "How We Choose Which AI Models to List",
+  description: "Our rules for which AI models appear on Vibe Thinking: only models in real use, newest versions only, facts checked against the developer's own sources.",
+  pathname: "/how-we-choose-models/",
+  current: "/how-we-choose-models/",
+  jsonld: [breadcrumbLd([["Home", "/"], ["How we choose models", "/how-we-choose-models/"]])],
+  body: `<div class="wrap"><article class="article" style="padding-top:40px">
+<h1>How we choose models</h1>
+<p class="lede">We keep this list short on purpose. Here's what gets a model in, what keeps one out, and how we keep the facts right.</p>
+
+<h2>What gets a model on the list</h2>
+<p>A model has to be <b>in real use</b>. It needs at least one of these:</p>
+<ul>
+<li><b>Available on major platforms</b>, such as AWS, Microsoft Azure, Google Cloud, OpenRouter or Ollama.</li>
+<li><b>Used in real products</b>, or by well-known companies.</li>
+<li><b>Tested or covered independently</b> by major tech press or testers, not just announced by the company itself.</li>
+</ul>
+<p>It must also come from a real organisation (a company, lab, university or government programme) and have an official announcement or model card we can check facts against.</p>
+
+<h2>What we leave out</h2>
+<ul>
+<li><b>Models nobody seems to use yet</b>, however big the launch event. They can join once they're in use.</li>
+<li><b>One-off adaptations</b>: copies of another model tweaked for a single job, of which there are thousands.</li>
+<li><b>Apps and chatbots.</b> We list the model behind them, not the app.</li>
+<li><b>Claims we can't check.</b> If the key facts aren't published, we wait.</li>
+</ul>
+
+<h2>Keeping the list short</h2>
+<ul>
+<li><b>Newest version only.</b> When a new version arrives, it replaces the old one in the list. Older versions keep their page so links still work.</li>
+<li><b>One entry per family</b> where possible, with the sizes listed inside.</li>
+<li><b>Roughly 30 to 40 models in all.</b> We'd rather cover fewer models well.</li>
+</ul>
+
+<h2>What we cover</h2>
+<p>Today we cover <b>language models</b> (the AI behind chatbots and assistants). We plan to add voice, image and video models later, under the same rules.</p>
+
+<h2>How we check the facts</h2>
+<ul>
+<li>Every fact comes from the developer's own announcement, model card or documentation.</li>
+<li>Each model page links to its source and shows the date we last checked it.</li>
+<li>If a developer hasn't published something, we say "not disclosed" rather than guess.</li>
+<li>We report what developers say and what anyone can check. We don't take sides in disputes.</li>
+</ul>
+
+<h2>Borderline cases</h2>
+<p>Some models are hard to call. The final decision is the editor's, and we re-check borderline models from time to time. A model can leave the list if it falls out of use.</p>
+
+<h2>Suggest a model</h2>
+<p>Think we're missing one that meets these rules? <a href="/support/">Tell us on the support page</a>, ideally with a link showing where it's being used.</p>
+
+<div class="callout"><b>Disclaimer</b><p>${DISCLAIMER}</p></div>
 </article></div>`,
 }));
 
@@ -678,8 +739,10 @@ write("support/index.html", layout({
   body: `<div class="wrap"><div class="article" style="padding-top:40px">
 <h1>Support</h1>
 <p class="lede">Found a wrong spec, want a model added, or have a question? Send us a message and we'll reply by email.</p>
+<p class="note">Suggesting a model? Please read <a href="/how-we-choose-models/">how we choose models</a> first. We only list models that are in real use.</p>
 <div class="card form-card">${contactForm("support")}</div>
-<p class="muted small" style="margin-top:18px">Interested in buying the site instead? <button class="linklike" type="button" data-open-offer>Make an offer</button>.</p>
+<p class="muted small" style="margin-top:18px">${DISCLAIMER}</p>
+<p class="muted small">Interested in buying the site instead? <button class="linklike" type="button" data-open-offer>Make an offer</button>.</p>
 </div></div>`,
 }));
 

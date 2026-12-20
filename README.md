@@ -20,6 +20,31 @@ A fast static site that explains frontier, proprietary, open-weight and open-sou
 
 ---
 
+## Which models to add (read this first)
+
+The list is short on purpose. The public version of these rules is at `/how-we-choose-models/` (in `build.js`); keep the two in step.
+
+**A model gets listed only if it's in real use**, meaning at least one of:
+- available on major platforms (AWS, Azure, Google Cloud, OpenRouter, Ollama…)
+- used in real products or by known companies
+- independently tested or covered by major tech press
+
+It must also come from a real organisation and have an official announcement or model card.
+
+**Leave out:** models nobody uses yet (however big the launch), one-off fine-tunes of other models, apps and chatbots, and anything whose key facts aren't published.
+
+**Keep it short:**
+- Newest version only; retire the old one when a new one arrives (remove its entry from `data/models.js`)
+- One entry per family where sizes are similar
+- Roughly 30–40 models in total
+- Plain English in every summary
+
+**Scope today:** language models (LLMs) only. Voice, image and video come later, under the same rules.
+
+**Borderline?** It's the editor's call. Re-check borderline models every few months.
+
+---
+
 ## How to add a model (no coding needed)
 
 You only ever edit `data/models.js` (and `data/companies.js` for a new company). Everything else is automatic: the model page, the directory row, the company page, the country tag, the badges, the glossary pop-ups, the compare tool and the sitemap.

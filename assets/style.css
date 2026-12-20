@@ -226,3 +226,8 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 .country-strip b { color: var(--accent); }
 .country-block { scroll-margin-top: 90px; }
 .country-block h2 .country { font-size: 13px; vertical-align: 4px; margin-right: 4px; }
+
+/* Disclaimer box */
+.callout { margin: 34px 0 10px; padding: 16px 18px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--card); }
+.callout p { margin: 6px 0 0; color: var(--muted); }
+.site-footer .disclaimer { color: var(--muted); max-width: 900px; }
