@@ -155,7 +155,7 @@ function linkTerms(html) {
       const id = termFor(match);
       if (!id || used.has(id)) return match;
       used.add(id);
-      return `<a class="term" href="/glossary/#${id}" data-term="${id}">${match}</a>`;
+      return `<a class="term" href="/guides/glossary/#${id}" data-term="${id}">${match}</a>`;
     });
   }).join("");
   return { html: out, used };
@@ -197,7 +197,7 @@ function navMenus() {
     "/models/": [...Object.values(TYPES).map((t) => [`/${t.slug}/`, t.long]), ["/models/", "All models →"]],
     "/companies/": [...topCos.map((id) => [`/companies/${id}/`, COMPANIES[id].name]), ["/companies/", "All companies →"]],
     "/countries/": [...countries.map((c) => [`/countries/#${slug(c)}`, `${c} (${ctryCount[c]})`]), ["/countries/", "All countries →"]],
-    "/guides/": [...GUIDES.map((g) => [`/guides/${g.slug}/`, g.short]), ["/guides/", "All guides →"]],
+    "/guides/": [...GUIDES.map((g) => [`/guides/${g.slug}/`, g.short]), ["/guides/glossary/", "Glossary of AI terms"], ["/guides/", "All guides →"]],
     "/support/": [["/support/", "Contact us"], ["/how-we-choose-models/", "How we choose models"], ["/about/", "About"]],
   };
   return NAV_MENUS;
@@ -205,7 +205,7 @@ function navMenus() {
 
 // ── Sharing helpers: plain links (no tracking scripts). JS swaps in the
 // live address on pages whose URL changes, like a compare view.
-function shareRow(url, text) {
+function shareRow(url, text, fixed = false) {
   const u = encodeURIComponent(url), t = encodeURIComponent(text);
   const nets = [
     ["linkedin", "LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
@@ -213,16 +213,17 @@ function shareRow(url, text) {
     ["whatsapp", "WhatsApp", `https://wa.me/?text=${t}%20${u}`],
     ["reddit", "Reddit", `https://www.reddit.com/submit?url=${u}&title=${t}`],
   ];
-  return `<div class="share no-terms" data-share data-text="${esc(text)}"><span class="share-label">Share</span><button type="button" class="share-btn" data-copy-link>Copy link</button>${nets.map(([k, l, h]) => `<a class="share-btn" data-net="${k}" href="${h}" target="_blank" rel="noopener nofollow">${l}</a>`).join("")}</div>`;
+  const du = fixed ? ` data-url="${esc(url)}"` : "";
+  return `<div class="share no-terms" data-share data-text="${esc(text)}"${du}><span class="share-label">Share</span><button type="button" class="share-btn" data-copy-link${du}>Copy link</button>${nets.map(([k, l, h]) => `<a class="share-btn" data-net="${k}" href="${h}" target="_blank" rel="noopener nofollow">${l}</a>`).join("")}</div>`;
 }
 function citeBox(text) {
-  return `<div class="cite no-terms"><div><b>Cite this page</b><p class="cite-text">${esc(text)}</p></div><button type="button" class="share-btn" data-copy-cite>Copy</button></div>`;
+  return `<div class="cite no-terms"><div><b>Using this info? Credit us</b><p class="cite-text">${esc(text)}</p><p class="cite-why">Paste this wherever you use it. <a href="/share/">Why it helps →</a></p></div><button type="button" class="share-btn" data-copy-cite>Copy</button></div>`;
 }
 
 function layout({ title, description, pathname, body, jsonld = [], current = "", scripts = "", terms = true }) {
   const canonical = SITE.url + pathname;
   const fullTitle = pathname === "/" ? `${SITE.name}: ${SITE.tagline}` : `${title} | ${SITE.name}`;
-  const nav = [["/models/", "Models"], ["/companies/", "Companies"], ["/countries/", "Countries"], ["/compare/", "Compare"], ["/guides/", "Guides"], ["/glossary/", "Glossary"], ["/support/", "Support"]];
+  const nav = [["/models/", "Models"], ["/companies/", "Companies"], ["/countries/", "Countries"], ["/compare/", "Compare"], ["/guides/", "Guides"], ["/share/", "Share & credit"], ["/support/", "Support"]];
   // Link glossary terms in the page body, and ship the definitions it needs
   // (plus every term a badge on the page can point to).
   const linked = terms ? linkTerms(body) : { html: body, used: new Set() };
@@ -275,7 +276,7 @@ ${body}
     <div><a class="logo" href="/">Vibe<span>Thinking</span></a><p>${SITE.tagline}. Independent, no hype, updated as models ship.</p></div>
     <div><h4>Models</h4>${Object.entries(TYPES).map(([, t]) => `<a href="/${t.slug}/">${t.long}</a>`).join("")}<a href="/models/">All models</a></div>
     <div><h4>Guides</h4>${GUIDES.map((g) => `<a href="/guides/${g.slug}/">${esc(g.short)}</a>`).join("")}</div>
-    <div><h4>Site</h4><a href="/companies/">Companies</a><a href="/countries/">Countries</a><a href="/compare/">Compare models</a><a href="/glossary/">Glossary</a><a href="/how-we-choose-models/">How we choose models</a><a href="/about/">About</a><a href="/support/">Support</a></div>
+    <div><h4>Site</h4><a href="/companies/">Companies</a><a href="/countries/">Countries</a><a href="/compare/">Compare models</a><a href="/guides/glossary/">Glossary</a><a href="/share/">Share &amp; credit</a><a href="/how-we-choose-models/">How we choose models</a><a href="/about/">About</a><a href="/support/">Support</a></div>
   </div>
   <div class="acquire"><span><b>Interested in acquiring vibethinking.me?</b> The domain and site are available.</span><button class="btn" type="button" data-open-offer>Make an offer</button></div>
   <p class="small disclaimer" style="margin-top:22px"><b>Disclaimer:</b> ${DISCLAIMER}</p>
@@ -666,18 +667,47 @@ ${countryList.map((k) => {
 }).join("")}</div>`,
 }));
 
+// ── Share & credit ──
+const creditBox = (label, text) => `<div class="cite no-terms"><div><b>${label}</b><p class="cite-text">${esc(text)}</p></div><button type="button" class="share-btn" data-copy-cite>Copy</button></div>`;
+write("share/index.html", layout({
+  title: "Share & Credit Us",
+  description: "Found Vibe Thinking useful? Share the site or credit it when you use its information. Links keep this plain-English AI model guide free and up to date.",
+  pathname: "/share/",
+  current: "/share/",
+  terms: false,
+  body: `<div class="wrap"><article class="article" style="padding-top:24px">
+<h1>Share &amp; credit</h1>
+<p class="lede">Found Vibe Thinking useful? The best way to help is a link. Every link helps more people find this free, plain-English guide, and keeps it up to date.</p>
+
+<h2>1. Share the site</h2>
+<p>Copy the link and send it to a friend or colleague, or post it wherever you talk about AI.</p>
+<div class="share-hero">${shareRow(SITE.url + "/", "Every major AI model explained in plain English: who makes it, where, and how open it is", true)}</div>
+<p class="muted small">Sharing a particular model or guide? Each page has its own share buttons at the bottom.</p>
+
+<h2>2. Using our info? Credit us</h2>
+<p>If you quote our facts in an article, report, video, school project or post, please add a credit line and a link. Copy whichever fits:</p>
+${creditBox("Short credit", `Source: Vibe Thinking (${SITE.url.replace("https://", "")})`)}
+${creditBox("Full credit", `Vibe Thinking, "The plain-English guide to AI models", ${SITE.url}/, accessed ${fmtDate(SITE.updated)}.`)}
+${creditBox("For your website (HTML link)", `<a href="${SITE.url}/">Vibe Thinking: the plain-English guide to AI models</a>`)}
+<p class="muted small">Each model page also has its own ready-made credit line, under "Using this info? Credit us".</p>
+
+<h2>3. Help us keep it right</h2>
+<p>Spotted a wrong price, an outdated spec or a missing model? <a href="/support/?subject=Correction">Tell us</a>. Corrections make the guide better for everyone.</p>
+</article></div>`,
+}));
+
 // ── Glossary ──
-write("glossary/index.html", layout({
+write("guides/glossary/index.html", layout({
   title: "AI Model Glossary: Plain-English Definitions",
   description: "Plain-English definitions of AI model terms: frontier, proprietary, open-weight, open-source, weights, parameters, context window, tokens, mixture-of-experts and more.",
-  pathname: "/glossary/",
-  current: "/glossary/",
+  pathname: "/guides/glossary/",
+  current: "/guides/",
   terms: false,
-  jsonld: [breadcrumbLd([["Home", "/"], ["Glossary", "/glossary/"]]), {
-    "@context": "https://schema.org", "@type": "DefinedTermSet", name: "Vibe Thinking AI glossary", url: `${SITE.url}/glossary/`,
-    hasDefinedTerm: GLOSSARY.map((g) => ({ "@type": "DefinedTerm", name: g.term, description: g.short, url: `${SITE.url}/glossary/#${g.id}` })),
+  jsonld: [breadcrumbLd([["Home", "/"], ["Guides", "/guides/"], ["Glossary", "/guides/glossary/"]]), {
+    "@context": "https://schema.org", "@type": "DefinedTermSet", name: "Vibe Thinking AI glossary", url: `${SITE.url}/guides/glossary/`,
+    hasDefinedTerm: GLOSSARY.map((g) => ({ "@type": "DefinedTerm", name: g.term, description: g.short, url: `${SITE.url}/guides/glossary/#${g.id}` })),
   }],
-  body: `<div class="wrap"><article class="article" style="padding-top:24px"><h1>Glossary</h1>
+  body: `<div class="wrap"><article class="article" style="padding-top:24px"><p class="crumbs" style="margin:0 0 12px"><a href="/guides/">Guides</a> / Glossary</p><h1>Glossary</h1>
 <p class="lede">The jargon you'll meet on this site, in plain English. Across the site, underlined terms show these definitions when you hover over or tap them.</p>
 <div class="toc"><b>Terms</b><p>${[...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term)).map((g) => `<a href="#${g.id}">${esc(g.term)}</a>`).join(" · ")}</p></div>
 <dl class="glossary">${[...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term)).map((g) => `<div class="gterm" id="${g.id}"><dt>${esc(g.term)}</dt><dd><p>${esc(g.short)}</p>${g.long ? `<p class="muted">${esc(g.long)}</p>` : ""}</dd></div>`).join("")}</dl>
@@ -691,7 +721,7 @@ write("guides/index.html", layout({
   pathname: "/guides/",
   current: "/guides/",
   body: `<div class="wrap" style="padding-top:24px"><h1>Guides</h1><p class="lede">Short, practical explainers. No jargon without a definition.</p>
-<div class="grid three" style="margin-top:28px">${GUIDES.map((g) => `<a class="card" href="/guides/${g.slug}/"><span class="eyebrow">Guide</span><h3>${esc(g.short)}</h3><p>${esc(g.description)}</p></a>`).join("")}</div></div>`,
+<div class="grid four" style="margin-top:28px">${GUIDES.map((g) => `<a class="card" href="/guides/${g.slug}/"><span class="eyebrow">Guide</span><h3>${esc(g.short)}</h3><p>${esc(g.description)}</p></a>`).join("")}<a class="card" href="/guides/glossary/"><span class="eyebrow">Glossary</span><h3>AI terms in plain English</h3><p>${GLOSSARY.length} definitions: open-weight, parameters, context window, tokens and more.</p></a></div></div>`,
 }));
 for (const g of GUIDES) {
   write(`guides/${g.slug}/index.html`, layout({
@@ -819,7 +849,7 @@ const REDIRECTS = {
   "gpt-5": "gpt-6", "gemini-3-pro": "gemini-4", "llama-4-maverick": "llama-4", "llama-4-scout": "llama-4",
   "gpt-oss-120b": "gpt-oss", "gpt-oss-20b": "gpt-oss", "sarvam-105b": "sarvam", "sarvam-30b": "sarvam",
 };
-fs.writeFileSync(path.join(OUT, "_redirects"), Object.entries(REDIRECTS).map(([a, b]) => `/models/${a}/ /models/${b}/ 301\n/models/${a} /models/${b}/ 301`).join("\n") + "\n");
+fs.writeFileSync(path.join(OUT, "_redirects"), ["/glossary/ /guides/glossary/ 301", "/glossary /guides/glossary/ 301", ...Object.entries(REDIRECTS).map(([a, b]) => `/models/${a}/ /models/${b}/ 301\n/models/${a} /models/${b}/ 301`)].join("\n") + "\n");
 fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 
 // ── llms.txt: a plain summary of the site for AI search tools (llmstxt.org format) ──
@@ -835,7 +865,7 @@ const llms = [
   `- [Compare models](${SITE.url}/compare/): side-by-side specs`,
   `- [Companies](${SITE.url}/companies/): who makes each model`,
   `- [Countries](${SITE.url}/countries/): models by country of origin`,
-  `- [Glossary](${SITE.url}/glossary/): plain-English definitions of AI terms`,
+  `- [Glossary](${SITE.url}/guides/glossary/): plain-English definitions of AI terms`,
   `- [How we choose models](${SITE.url}/how-we-choose-models/): inclusion rules and how facts are checked`,
   ``,
   `## Guides`,

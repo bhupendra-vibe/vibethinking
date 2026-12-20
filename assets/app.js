@@ -197,7 +197,7 @@
     if (!d) return;
     clearTimeout(hideTimer);
     current = el;
-    tip.innerHTML = "<b>" + esc(d.t) + "</b><p>" + esc(d.d) + '</p><a href="/glossary/#' + id + '">Read more in the glossary →</a>';
+    tip.innerHTML = "<b>" + esc(d.t) + "</b><p>" + esc(d.d) + '</p><a href="/guides/glossary/#' + id + '">Read more in the glossary →</a>';
     tip.hidden = false;
     el.setAttribute("aria-describedby", "term-tip");
     var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
@@ -249,7 +249,7 @@
   // Pages whose address changes (compare) share the live address.
   function refresh() {
     document.querySelectorAll("[data-share]").forEach(function (row) {
-      var url = location.href.split("#")[0], text = row.getAttribute("data-text") || document.title;
+      var url = row.getAttribute("data-url") || location.href.split("#")[0], text = row.getAttribute("data-text") || document.title;
       var u = encodeURIComponent(url), t = encodeURIComponent(text);
       var h = {
         linkedin: "https://www.linkedin.com/sharing/share-offsite/?url=" + u,
@@ -263,7 +263,7 @@
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-copy-link],[data-copy-cite]");
     if (!b) return;
-    if (b.hasAttribute("data-copy-link")) copy(location.href.split("#")[0], b);
+    if (b.hasAttribute("data-copy-link")) copy(b.getAttribute("data-url") || location.href.split("#")[0], b);
     else copy(b.closest(".cite").querySelector(".cite-text").textContent, b);
   });
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-net]")) refresh(); }, true);
