@@ -11,11 +11,8 @@ const SITE = {
   description:
     "Compare frontier, open-weight and open-source AI models in plain English: specs, licences, context windows, prices and which one to use.",
   updated: "2026-12-20",
-  // Form delivery: Web3Forms access key. It routes messages to the owner's
-  // inbox WITHOUT the address ever appearing in the site or this repo.
-  // Set WEB3FORMS_KEY as an environment variable in Cloudflare Pages
-  // (Settings → Variables and secrets). Never put an email address here.
-  formsKey: process.env.WEB3FORMS_KEY || "",
+  // Forms post to /api/contact, handled by the Cloudflare Worker in worker/.
+  // Never put an email address in this repo.
 };
 
 // Shared form markup. kind = "support" | "offer"
@@ -101,7 +98,7 @@ function layout({ title, description, pathname, body, jsonld = [], current = "",
 <link rel="stylesheet" href="/assets/style.css">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
 </head>
-<body data-forms-key="${esc(SITE.formsKey)}">
+<body>
 <header class="site-header"><div class="wrap">
   <a class="logo" href="/">Vibe<span>Thinking</span></a>
   <div class="head-right">

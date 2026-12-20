@@ -1,0 +1,21 @@
+# Cloudflare Worker that emails form submissions to the site owner.
+# Deploy:   cd worker && npx wrangler deploy
+# Secret:   npx wrangler secret put TO_ADDRESS   (the owner's verified inbox; never commit it)
+name = "vibethinking-forms"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Only runs for the form endpoint; the rest of the site is served by Cloudflare Pages.
+routes = [
+  { pattern = "vibethinking.me/api/*", zone_name = "vibethinking.me" },
+  { pattern = "www.vibethinking.me/api/*", zone_name = "vibethinking.me" }
+]
+
+# Email Routing send binding. Without a fixed destination here, it can only
+# deliver to addresses verified in Email Routing, which is what we want.
+[[send_email]]
+name = "MAILER"
+
+[observability]
+enabled = true

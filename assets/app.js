@@ -121,7 +121,9 @@
   if (dlg) dlg.addEventListener("click", function (e) { if (e.target === dlg) closeOffer(); }); // click on backdrop
   if (location.hash === "#offer") openOffer();
 
-  var KEY = document.body.getAttribute("data-forms-key") || "";
+  // Forms go to our Cloudflare Worker (worker/), which emails the owner.
+  // On preview copies (pages.dev, localhost) post to the live endpoint.
+  var ENDPOINT = /(^|\.)vibethinking\.me$/.test(location.hostname) ? "/api/contact" : "https://vibethinking.me/api/contact";
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   document.querySelectorAll(".vt-form").forEach(function (form) {
@@ -141,28 +143,19 @@
       });
       if (bad) { say(bad.name === "email" ? "Please enter a valid email address." : "Please fill in the required fields.", "err"); bad.focus(); return; }
       if (data.botcheck) return; // honeypot: silently drop bots
-      if (!KEY) { say("The form isn't connected yet. Please try again later.", "err"); return; }
-
       var payload = {
-        access_key: KEY,
+        kind: kind,
         botcheck: false,
         email: data.email,
-        from_name: "Vibe Thinking website",
-        replyto: data.email,
+        name: data.name || "",
+        quote: data.quote || "",
+        subject: data.subject || "",
+        message: data.message || "",
         page: location.href
       };
-      if (kind === "offer") {
-        payload.subject = "[vibethinking.me] Purchase offer: $" + data.quote.replace(/^\$/, "");
-        payload.name = data.name || "(not given)";
-        payload.offer_usd = data.quote;
-        payload.message = data.message || "(no comment)";
-      } else {
-        payload.subject = "[Vibe Thinking support] " + data.subject;
-        payload.message = data.message;
-      }
 
       btn.disabled = true; say("Sending…");
-      fetch("https://api.web3forms.com/submit", {
+      fetch(ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify(payload)

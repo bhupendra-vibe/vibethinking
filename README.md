@@ -4,7 +4,7 @@ A fast static site that explains frontier, open-weight and open-source AI models
 
 ## Files
 - `data/models.js`: **all model data lives here.** Add or edit a model, then rebuild.
-- `build.js`: generates every page, the sitemap, robots.txt and the SEO tags. Site settings are at the top (`SITE.updated`). Forms use the `WEB3FORMS_KEY` environment variable set in Cloudflare Pages; no email address is ever stored in this repo.
+- `build.js`: generates every page, the sitemap, robots.txt and the SEO tags. Site settings are at the top (`SITE.updated`). Forms post to `/api/contact`, handled by the Cloudflare Worker in `worker/`, which emails the owner via Cloudflare Email Routing. The owner address is a Cloudflare secret (`TO_ADDRESS`); no email address is ever stored in this repo.
 - `assets/`: CSS and the small script behind search, filters and compare.
 - `dist/`: the built site. **Upload this folder.**
 
