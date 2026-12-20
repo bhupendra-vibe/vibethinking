@@ -52,7 +52,7 @@ function contactForm(kind) {
   <label><span>Your email <span class="muted small">(so we can reply)</span></span><input type="email" name="email" required autocomplete="email" maxlength="200"></label>
   ${offer
     ? `<label><span>Your name <span class="muted small">(optional)</span></span><input type="text" name="name" autocomplete="name" maxlength="120"></label>
-  <label><span>Your offer (USD)</span><input type="text" name="quote" required inputmode="decimal" placeholder="e.g. 2,500" maxlength="40"></label>
+  <label><span>Your offer (USD) <span class="muted small">(offers from USD 10,000)</span></span><input type="text" name="quote" required inputmode="decimal" placeholder="e.g. 10,000" maxlength="40"></label>
   <label><span>Comment</span><textarea name="message" rows="4" maxlength="4000" placeholder="Anything you'd like us to know: timeline, plans for the site, questions…"></textarea></label>`
     : `<label><span>Subject</span><input type="text" name="subject" required maxlength="150"></label>
   <label><span>Message</span><textarea name="message" rows="6" required maxlength="4000"></textarea></label>`}
@@ -195,15 +195,15 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
   <a class="logo" href="/">Vibe<span>Thinking</span></a>
   <div class="head-right">
     <button class="sale-tab" type="button" data-open-offer>For sale</button>
-    <button class="nav-toggle" aria-expanded="false" aria-label="Menu">Menu</button>
-    <nav class="nav">${nav.map(([h, l]) => `<a href="${h}"${current === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="ico" aria-hidden="true">☰</span><span class="lbl">Menu</span></button>
+    <nav class="nav" id="site-nav">${nav.map(([h, l]) => `<a href="${h}"${current === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
   </div>
 </div></header>
 <dialog id="offer-dialog" aria-labelledby="offer-title">
   <button class="dialog-close" type="button" aria-label="Close" data-close-offer>×</button>
   <p class="eyebrow">Acquisition</p>
   <h2 id="offer-title">vibethinking.me is for sale</h2>
-  <p class="muted">The domain and this site (content, model database and build system) are available. Tell us what you'd offer and we'll get back to you.</p>
+  <p class="muted">The domain and this site (content, model database and build system) are available. Offers start from <b>USD 10,000</b>. Tell us what you'd offer and we'll get back to you.</p>
   ${contactForm("offer")}
 </dialog>
 <main>

@@ -4,6 +4,8 @@
   if (t && n) t.addEventListener("click", function () {
     var o = n.classList.toggle("open");
     t.setAttribute("aria-expanded", o);
+    t.querySelector(".ico").textContent = o ? "✕" : "☰";
+    t.querySelector(".lbl").textContent = o ? "Close" : "Menu";
   });
 
   var M = window.MODELS || [];

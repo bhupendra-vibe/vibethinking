@@ -31,9 +31,11 @@ img { max-width: 100%; }
 .nav { display: flex; gap: 22px; font-size: 15px; }
 .nav a { color: var(--muted); }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--text); text-decoration: none; }
-.nav-toggle { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 15px; }
+.nav-toggle { display: none; align-items: center; gap: 7px; background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.nav-toggle:hover, .nav-toggle[aria-expanded="true"] { border-color: var(--accent); }
+.nav-toggle .ico { font-size: 15px; line-height: 1; width: 14px; text-align: center; }
 @media (max-width: 760px) {
-  .nav-toggle { display: block; }
+  .nav-toggle { display: inline-flex; }
   .nav { display: none; position: absolute; top: 62px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--bg2); border-bottom: 1px solid var(--line); }
   .nav.open { display: flex; }
   .nav a { padding: 14px 22px; border-top: 1px solid var(--line); }
