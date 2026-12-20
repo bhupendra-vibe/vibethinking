@@ -69,7 +69,7 @@ function contactForm(kind) {
   <label><span>Your email <span class="muted small">(so we can reply)</span></span><input type="email" name="email" required autocomplete="email" maxlength="200"></label>
   ${offer
     ? `<label><span>Your name <span class="muted small">(optional)</span></span><input type="text" name="name" autocomplete="name" maxlength="120"></label>
-  <label><span>Your offer (USD) <span class="muted small">(offers from USD 10,000)</span></span><input type="text" name="quote" required inputmode="decimal" placeholder="e.g. 10,000" maxlength="40"></label>
+  <label><span>Your offer (USD)</span><input type="text" name="quote" required inputmode="decimal" placeholder="e.g. 10,000" maxlength="40"></label>
   <label><span>Comment</span><textarea name="message" rows="4" maxlength="4000" placeholder="Anything you'd like us to know: timeline, plans for the site, questions…"></textarea></label>`
     : `<label><span>Subject</span><input type="text" name="subject" required maxlength="150"></label>
   <label><span>Message</span><textarea name="message" rows="6" required maxlength="4000"></textarea></label>`}
@@ -161,6 +161,15 @@ function linkTerms(html) {
   }).join("");
   return { html: out, used };
 }
+// Spec panel: every label and technical value links to its glossary entry.
+const termLink = (id, text) => `<a class="term" href="/guides/glossary/#${id}" data-term="${id}">${text}</a>`;
+const termsAll = (html, skip) => html.split(/(<[^>]+>)/).map((part) => part.startsWith("<") ? part
+  : part.replace(TERM_RE, (match) => { const id = termFor(match); return id && id !== skip ? termLink(id, match) : match; })).join("");
+const SPEC_TERMS = { Kind: "llm", Parameters: "parameters", "Context window": "context-window", "Max output": "tokens", Licence: "licence", "API price": "api" };
+const specLabel = (k, m) => {
+  const id = k === "Type" ? TYPES[m.type].term : SPEC_TERMS[k];
+  return id ? termLink(id, k) : k;
+};
 const fmtDate = (ym) => {
   if (!ym) return "";
   const [y, m, d] = ym.split("-");
@@ -270,19 +279,20 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 <body>
 <header class="site-header"><div class="wrap">
   <a class="logo" href="/">${LOGO_SVG(30)}<b class="wm">Vibe<span>Thinking</span></b></a>
+  <form class="head-search" action="/search/" method="get" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" class="hs-ico"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" placeholder="Search models, terms…" aria-label="Search VibeThinking"></form>
+  <a class="search-link" href="/search/" aria-label="Search the site"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
   <nav class="nav" id="site-nav" aria-label="Main">${nav.map(([h, l]) => {
     const link = `<a href="${h}"${current === h ? ' aria-current="page"' : ""}>${l}</a>`;
     const items = navMenus()[h];
     return items ? `<div class="nav-item">${link}<div class="nav-menu">${items.map(([u, t]) => `<a href="${u}">${esc(t)}</a>`).join("")}</div></div>` : link;
   }).join("")}</nav>
-  <a class="search-link" href="/search/" aria-label="Search the site"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
   <button class="sale-tab" type="button" data-open-offer>For sale</button>
 </div></header>
 <dialog id="offer-dialog" aria-labelledby="offer-title">
   <button class="dialog-close" type="button" aria-label="Close" data-close-offer>×</button>
   <p class="eyebrow">Acquisition</p>
   <h2 id="offer-title">vibethinking.me is for sale</h2>
-  <p class="muted">The domain and this site (content, model database and build system) are available. Offers start from <b>USD 10,000</b>. Tell us what you'd offer and we'll get back to you.</p>
+  <p class="muted">The domain and this site (content, model database and build system) are available. Tell us what you'd offer and we'll get back to you.</p>
   ${contactForm("offer")}
 </dialog>
 <main>
@@ -553,7 +563,7 @@ for (const m of MODELS) {
     ["Kind", esc(KINDS[m.kind].label)], ["Type", badge(m.type)], ["Released", fmtDate(m.released)], ["Parameters", m.params],
     ["Architecture", m.architecture], ["Context window", m.context], ["Max output", m.maxOutput],
     ["Licence", m.license], ["API price", m.pricing],
-  ].filter(([, v]) => v).map(([k, v]) => [k, ["Company", "Country", "Website", "Type"].includes(k) ? v : esc(v)]);
+  ].filter(([, v]) => v).map(([k, v]) => [specLabel(k, m), ["Company", "Country", "Website", "Type"].includes(k) ? v : termsAll(esc(v), SPEC_TERMS[k])]);
 
   write(`models/${m.slug}/index.html`, layout({
     title: `${m.name}: Specs, Context Window, Licence${m.pricing ? " & Price" : ""}`,
@@ -590,7 +600,7 @@ ${citeBox(`${m.name}: specs, licence and openness. VibeThinking, last checked ${
 <h2>Related models</h2><div class="grid three">${related.map(modelCard).join("")}</div>
 <p style="margin-top:24px"><a class="btn" href="/compare/?m=${m.slug}${related[0] ? "," + related[0].slug : ""}">Compare ${esc(m.name)} with others →</a></p>
 </article>
-<aside class="specs">${spec.map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join("")}</aside>
+<aside class="specs no-terms">${spec.map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join("")}</aside>
 </div></div>`,
   }));
 }

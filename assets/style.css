@@ -305,3 +305,12 @@ a.card.type-card > .badge, a.card.company-card > .badge, a.card.company-card .to
 .search-hit:hover { border-color: var(--accent); text-decoration: none; }
 .search-kind { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); min-width: 78px; }
 @media (max-width: 640px) { .hero-search { flex-direction: column; } .search-link { margin-right: 6px; } }
+
+/* Header search: a box beside the logo on wide screens, an icon beside it elsewhere */
+.head-search { position: relative; display: none; margin-left: 6px; }
+.head-search .hs-ico { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 15px; height: 15px; pointer-events: none; }
+.head-search input { width: 190px; background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 7px 12px 7px 32px; font: inherit; font-size: 14px; transition: width .2s; }
+.head-search input:focus { outline: none; border-color: var(--accent); width: 240px; }
+.site-header .search-link { margin: 0 0 0 4px; }
+@media (min-width: 1280px) { .head-search { display: block; } .site-header .search-link { display: none; } }
+@media (max-width: 920px) { .site-header .search-link { margin-left: 4px; } .site-header .sale-tab { margin-left: auto; } }
