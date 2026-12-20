@@ -11,3 +11,7 @@ desktop.ini
 .vscode/
 node_modules/
 .wrangler/
+video/frames/
+video/clips/
+video/*.mp4
+video/check/
