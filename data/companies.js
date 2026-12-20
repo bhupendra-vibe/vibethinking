@@ -77,6 +77,11 @@ module.exports = {
     url: "https://huggingface.co",
     about: "The main hub for sharing open models and datasets. Also trains fully open small models (SmolLM).",
   },
+  sarvam: {
+    name: "Sarvam AI", country: "India", code: "IN", hq: "Bengaluru",
+    url: "https://www.sarvam.ai",
+    about: "Bengaluru start-up building AI for Indian languages. Trains its models from scratch in India on compute from the government's IndiaAI Mission.",
+  },
   eleutherai: {
     name: "EleutherAI", country: "United States", code: "US", hq: "Non-profit research collective",
     url: "https://www.eleuther.ai",

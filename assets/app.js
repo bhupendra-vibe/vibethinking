@@ -17,7 +17,7 @@
   // ── Directory ──
   var body = document.getElementById("model-rows");
   if (body) {
-    var q = document.getElementById("q"), dev = document.getElementById("dev");
+    var q = document.getElementById("q"), dev = document.getElementById("dev"), kind = document.getElementById("kind");
     var state = { type: "all", sort: "released", dir: -1 };
     var params = new URLSearchParams(location.search);
     if (params.get("type")) state.type = params.get("type");
@@ -40,6 +40,7 @@
       var rows = M.filter(function (m) {
         if (state.type !== "all" && m.type !== state.type) return false;
         if (dev.value && m.developer !== dev.value) return false;
+        if (kind && kind.value && m.kind !== kind.value) return false;
         if (!term) return true;
         return [m.name, m.developer, m.country, m.license, m.summary, (m.bestFor || []).join(" ")].join(" ").toLowerCase().indexOf(term) > -1;
       }).sort(function (a, b) {
@@ -59,6 +60,7 @@
     }
     q.addEventListener("input", render);
     dev.addEventListener("change", render);
+    if (kind) kind.addEventListener("change", render);
     document.querySelectorAll(".seg button").forEach(function (b) {
       b.addEventListener("click", function () {
         state.type = b.dataset.type;

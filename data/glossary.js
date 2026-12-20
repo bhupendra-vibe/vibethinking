@@ -153,4 +153,11 @@ module.exports = [
     match: ["agentic", "agents", "agent"],
     short: "An AI that carries out multi-step tasks on its own (calling tools, browsing, writing and running code) rather than just answering one question.",
   },
+  {
+    id: "llm",
+    term: "Large language model (LLM)",
+    match: ["large language models", "large language model", "LLMs", "LLM"],
+    short: "An AI model trained on huge amounts of text to read and write language: answering questions, writing, coding, reasoning. ChatGPT, Claude and Gemini run on LLMs. Some also accept images or audio.",
+    long: "Other kinds of AI model do different jobs: speech-to-text, text-to-speech, voice, image and video models. This site currently covers LLMs.",
+  },
 ];

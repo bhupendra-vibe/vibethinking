@@ -9,12 +9,26 @@ const GLOSSARY = require("./data/glossary.js");
 // ── Data checks: stop with a clear message instead of publishing a broken page.
 // (If a build fails on Cloudflare, the previous version stays live.)
 const VALID_TYPES = ["frontier", "proprietary", "open-weight", "open-source"];
-const REQUIRED = ["slug", "name", "company", "type", "context", "license", "summary", "sourceUrl", "verified"];
+// What a model DOES. The four types above say how OPEN it is; the two are
+// independent (a speech model can be open-weight too). To cover a new kind,
+// add it here, then add models with kind: "<id>". "needs" lists the fields
+// that kind must have (on top of the common ones). Leaving kind out = "llm".
+const KINDS = {
+  "llm": { label: "Language model (LLM)", plural: "Language models", term: "llm", needs: ["context"] },
+  "voice": { label: "Voice model (speech in, speech out)", plural: "Voice models", needs: [] },
+  "speech-to-text": { label: "Speech-to-text", plural: "Speech-to-text", needs: [] },
+  "text-to-speech": { label: "Text-to-speech", plural: "Text-to-speech", needs: [] },
+  "image": { label: "Image generation", plural: "Image models", needs: [] },
+  "video": { label: "Video generation", plural: "Video models", needs: [] },
+};
+const REQUIRED = ["slug", "name", "company", "type", "license", "summary", "sourceUrl", "verified"];
 const problems = [];
 const seen = new Set();
 MODELS.forEach((m, i) => {
   const who = m.name || m.slug || `entry #${i + 1}`;
-  for (const f of REQUIRED) if (!m[f]) problems.push(`${who}: missing "${f}"`);
+  if (!m.kind) m.kind = "llm";
+  if (!KINDS[m.kind]) problems.push(`${who}: kind "${m.kind}" must be one of ${Object.keys(KINDS).join(", ")} (or add it to KINDS in build.js)`);
+  for (const f of [...REQUIRED, ...((KINDS[m.kind] || {}).needs || [])]) if (!m[f]) problems.push(`${who}: missing "${f}"`);
   if (m.type && !VALID_TYPES.includes(m.type)) problems.push(`${who}: type "${m.type}" must be one of ${VALID_TYPES.join(", ")}`);
   if (m.company && !COMPANIES[m.company]) problems.push(`${who}: unknown company "${m.company}". Add it to data/companies.js (valid: ${Object.keys(COMPANIES).join(", ")})`);
   if (m.slug && !/^[a-z0-9-]+$/.test(m.slug)) problems.push(`${who}: slug "${m.slug}" may only use lowercase letters, numbers and dashes`);
@@ -374,6 +388,7 @@ for (const f of ["style.css", "app.js"]) fs.copyFileSync(path.join(__dirname, "a
 fs.writeFileSync(path.join(OUT, "favicon.svg"),
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b0d12"/><path d="M14 18l18 30 18-30" fill="none" stroke="#7c9cff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
 const modelsJs = `window.MODELS=${JSON.stringify(MODELS)};`;
+const KINDS_USED = Object.keys(KINDS).filter((k) => MODELS.some((m) => m.kind === k));
 
 // ── Home ──
 const count = (t) => MODELS.filter((m) => m.type === t).length;
@@ -417,6 +432,7 @@ write("models/index.html", layout({
 <div class="toolbar">
   <input id="q" type="search" placeholder="Search models, developers, licences, use cases…" aria-label="Search models">
   <div class="seg" role="group" aria-label="Filter by type"><button data-type="all">All</button>${Object.entries(TYPES).map(([k, t]) => `<button data-type="${k}">${t.label}</button>`).join("")}</div>
+  ${KINDS_USED.length > 1 ? `<select id="kind" aria-label="Filter by kind"><option value="">All kinds</option>${KINDS_USED.map((k) => `<option value="${k}">${KINDS[k].plural}</option>`).join("")}</select>` : ""}
   <select id="dev" aria-label="Filter by company"><option value="">All companies</option></select>
 </div>
 <p class="muted small" id="count"></p>
@@ -466,7 +482,7 @@ for (const m of MODELS) {
     .sort((a, b) => (b.company === m.company) - (a.company === m.company)).slice(0, 3);
   const spec = [
     ["Company", companyLink(m)], ["Country", esc(m.country)], ["Website", `<a href="${esc(m.companyUrl)}" target="_blank" rel="noopener">${esc(new URL(m.companyUrl).hostname.replace(/^www\./, ""))} ↗</a>`],
-    ["Type", badge(m.type)], ["Released", fmtDate(m.released)], ["Parameters", m.params],
+    ["Kind", esc(KINDS[m.kind].label)], ["Type", badge(m.type)], ["Released", fmtDate(m.released)], ["Parameters", m.params],
     ["Architecture", m.architecture], ["Context window", m.context], ["Max output", m.maxOutput],
     ["Licence", m.license], ["API price", m.pricing],
   ].filter(([, v]) => v).map(([k, v]) => [k, ["Company", "Country", "Website", "Type"].includes(k) ? v : esc(v)]);
@@ -530,7 +546,7 @@ const typesOf = (c) => [...new Set(c.models.map((m) => m.type))];
 
 write("companies/index.html", layout({
   title: "AI Companies and Labs: Who Makes Which Models",
-  description: `The ${companyList.length} companies behind today's AI models, from the US, China, France and the UK: their frontier, proprietary, open-weight and open-source models, with links to each official site.`,
+  description: `The ${companyList.length} companies behind today's AI models, from ${[...new Set(MODELS.flatMap((m) => m.country.split(" / ")))].join(", ").replace(/, ([^,]*)$/, " and $1")}: their frontier, proprietary, open-weight and open-source models, with links to each official site.`,
   pathname: "/companies/",
   current: "/companies/",
   jsonld: [breadcrumbLd([["Home", "/"], ["Companies", "/companies/"]])],
@@ -545,7 +561,7 @@ write("companies/index.html", layout({
 
 for (const c of companyList) {
   write(`companies/${c.id}/index.html`, layout({
-    title: `${c.name} AI Models: Full Lineup and Specs`,
+    title: `${c.name.replace(/ AI$/, "")} AI Models: Full Lineup and Specs`,
     description: `Every ${c.name} AI model we track (${c.models.map((m) => m.name).slice(0, 5).join(", ")}), with specs, licences and openness. ${c.name} is based in ${c.country}.`.slice(0, 300),
     pathname: `/companies/${c.id}/`,
     current: "/companies/",

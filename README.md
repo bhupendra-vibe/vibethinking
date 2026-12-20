@@ -61,6 +61,8 @@ Paste it inside the same section.
 ```
 Leave out any optional field you don't know (delete the whole line). The page hides it.
 
+**Kind of model.** Every model has a *kind* (what it does) as well as a *type* (how open it is). Leaving `kind` out means `"llm"`, which is all the site covers today. When the site expands, add e.g. `kind: "voice",` to an entry. Available kinds: `llm`, `voice`, `speech-to-text`, `text-to-speech`, `image`, `video`. Only LLMs need a `context` field. Once a second kind exists, the directory automatically shows an "All kinds" filter. To add a brand-new kind, add one line to `KINDS` near the top of `build.js`.
+
 **Glossary terms are linked automatically.** If your summary says "open-weight", "context window", "mixture-of-experts", "fine-tune" and so on, the first mention on the page gets the pop-up. No extra work.
 
 ### 3. New company? Add it to `data/companies.js`
@@ -72,7 +74,7 @@ newlab: {                              // the id you'll use as company: "newlab"
   about: "One or two sentences about the company.",
 },
 ```
-Current ids: `anthropic`, `openai`, `google`, `xai`, `meta`, `amazon`, `microsoft`, `mistral`, `deepseek`, `alibaba`, `moonshot`, `zai`, `ai2`, `huggingface`, `eleutherai`.
+Current ids: `anthropic`, `openai`, `google`, `xai`, `meta`, `amazon`, `microsoft`, `mistral`, `deepseek`, `alibaba`, `moonshot`, `zai`, `sarvam`, `ai2`, `huggingface`, `eleutherai`.
 
 ### 4. Save and publish
 - **On GitHub (simplest):** open the file on github.com → pencil icon → edit → **Commit changes** to `main`. Cloudflare publishes it in about a minute.
