@@ -7,9 +7,10 @@
   });
 
   var M = window.MODELS || [];
-  var LABEL = { "frontier": "Frontier", "open-weight": "Open-weight", "open-source": "Open-source" };
+  var LABEL = { "frontier": "Frontier", "proprietary": "Proprietary", "open-weight": "Open-weight", "open-source": "Open-source" };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function badge(type) { return '<span class="badge ' + type + '">' + LABEL[type] + "</span>"; }
+  function badge(type) { return '<span class="badge ' + type + '" data-term="' + type + '" tabindex="0">' + LABEL[type] + "</span>"; }
+  function company(m) { return '<a href="/companies/' + m.company + '/">' + esc(m.developer) + "</a>"; }
 
   // ── Directory ──
   var body = document.getElementById("model-rows");
@@ -38,16 +39,16 @@
         if (state.type !== "all" && m.type !== state.type) return false;
         if (dev.value && m.developer !== dev.value) return false;
         if (!term) return true;
-        return [m.name, m.developer, m.license, m.summary, (m.bestFor || []).join(" ")].join(" ").toLowerCase().indexOf(term) > -1;
+        return [m.name, m.developer, m.country, m.license, m.summary, (m.bestFor || []).join(" ")].join(" ").toLowerCase().indexOf(term) > -1;
       }).sort(function (a, b) {
         var x = key(a, state.sort), y = key(b, state.sort);
         return (x > y ? 1 : x < y ? -1 : 0) * state.dir;
       });
       body.innerHTML = rows.length ? rows.map(function (m) {
-        return "<tr><td><a href=\"/models/" + m.slug + "/\">" + esc(m.name) + "</a></td><td>" + esc(m.developer) +
-          "</td><td>" + badge(m.type) + "</td><td>" + esc(m.params) + "</td><td>" + esc(m.context) +
+        return "<tr><td><a href=\"/models/" + m.slug + "/\">" + esc(m.name) + "</a></td><td>" + company(m) +
+          "</td><td>" + esc(m.country) + "</td><td>" + badge(m.type) + "</td><td>" + esc(m.params) + "</td><td>" + esc(m.context) +
           "</td><td>" + esc(m.license) + "</td><td>" + esc(m.released || "—") + "</td></tr>";
-      }).join("") : '<tr><td colspan="7" class="empty">No models match. Try clearing a filter.</td></tr>';
+      }).join("") : '<tr><td colspan="8" class="empty">No models match. Try clearing a filter.</td></tr>';
       document.getElementById("count").textContent = rows.length + " of " + M.length + " models";
       document.querySelectorAll(".seg button").forEach(function (b) { b.classList.toggle("on", b.dataset.type === state.type); });
       document.querySelectorAll("th[data-sort]").forEach(function (th) {
@@ -84,10 +85,11 @@
       s.value = init[i] || "";
       s.addEventListener("change", draw);
     });
-    var ROWS = [["Type", function (m) { return badge(m.type); }], ["Developer", "developer"], ["Released", "released"],
+    var ROWS = [["Type", function (m) { return badge(m.type); }], ["Company", function (m) { return company(m); }], ["Country", "country"],
+      ["Website", function (m) { return '<a href="' + esc(m.companyUrl) + '" target="_blank" rel="noopener">Official site ↗</a>'; }], ["Released", "released"],
       ["Parameters", "params"], ["Architecture", "architecture"], ["Context window", "context"], ["Max output", "maxOutput"],
       ["Inputs / outputs", function (m) { return esc((m.modalities || []).join(", ")); }], ["Licence", "license"],
-      ["API price", "pricing"], ["Run it yourself?", function (m) { return esc(m.runLocal || (m.type === "frontier" ? "No: API / app only" : "")); }],
+      ["API price", "pricing"], ["Run it yourself?", function (m) { return esc(m.runLocal || (m.type === "frontier" || m.type === "proprietary" ? "No: API / app only" : "")); }],
       ["Open artifacts", function (m) { return esc((m.openArtifacts || (m.type === "open-weight" ? ["Weights only"] : ["None"])).join(", ")); }],
       ["Best for", function (m) { return esc((m.bestFor || []).join(", ")); }]];
     function draw() {
@@ -169,4 +171,66 @@
         .then(function () { btn.disabled = false; });
     });
   });
+})();
+
+// ── Glossary pop-ups ──
+// Terms are <a class="term" data-term="id"> links (and badges with data-term).
+// Desktop: hover or keyboard focus shows the definition; clicking a link
+// opens the glossary. Touch: first tap shows the definition, the pop-up's
+// "Read more" link goes to the glossary.
+(function () {
+  var T = window.TERMS || {};
+  if (!Object.keys(T).length) return;
+  var tip = document.createElement("div");
+  tip.className = "term-tip"; tip.setAttribute("role", "tooltip"); tip.id = "term-tip"; tip.hidden = true;
+  document.body.appendChild(tip);
+  var current = null, hideTimer = null;
+  var touch = window.matchMedia("(hover: none)").matches;
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function show(el) {
+    var id = el.getAttribute("data-term"), d = T[id];
+    if (!d) return;
+    clearTimeout(hideTimer);
+    current = el;
+    tip.innerHTML = "<b>" + esc(d.t) + "</b><p>" + esc(d.d) + '</p><a href="/glossary/#' + id + '">Read more in the glossary →</a>';
+    tip.hidden = false;
+    el.setAttribute("aria-describedby", "term-tip");
+    var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), document.documentElement.clientWidth - w - 8);
+    var top = r.bottom + 8;
+    if (top + h > window.innerHeight - 8 && r.top - h - 8 > 8) top = r.top - h - 8; // flip above if no room below
+    tip.style.left = left + window.scrollX + "px";
+    tip.style.top = top + window.scrollY + "px";
+  }
+  function hide() {
+    if (current) current.removeAttribute("aria-describedby");
+    tip.hidden = true; current = null;
+  }
+  function hideSoon() { clearTimeout(hideTimer); hideTimer = setTimeout(hide, 150); }
+
+  document.addEventListener("mouseover", function (e) {
+    if (touch) return;
+    var el = e.target.closest && e.target.closest("[data-term]");
+    if (el) show(el); else if (current && !tip.contains(e.target)) hideSoon();
+  });
+  tip.addEventListener("mouseenter", function () { clearTimeout(hideTimer); });
+  tip.addEventListener("mouseleave", hideSoon);
+  document.addEventListener("focusin", function (e) {
+    var el = e.target.closest && e.target.closest("[data-term]");
+    if (el) show(el); else if (!tip.contains(e.target)) hide();
+  });
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest && e.target.closest("[data-term]");
+    if (el && (touch || el.tagName !== "A")) {
+      // Touch, or a badge: toggle the pop-up instead of following any link
+      // (badges sit inside model cards that are themselves links).
+      e.preventDefault(); e.stopPropagation();
+      if (current === el) hide(); else show(el);
+      return;
+    }
+    if (!tip.contains(e.target)) hide();
+  }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
+  window.addEventListener("resize", hide);
 })();

@@ -183,3 +183,32 @@ dialog#offer-dialog h2 { margin: 4px 0 8px; }
 .form-status.err { color: #ff8a8a; }
 .form-card { margin-top: 24px; }
 @media (max-width: 760px) { .head-right { gap: 10px; } .sale-tab { padding: 6px 11px; } }
+
+/* Proprietary category colour */
+:root { --proprietary: #6cb6ff; }
+.badge.proprietary { color: var(--proprietary); }
+.type-card[data-type="proprietary"] { --c: var(--proprietary); }
+.badge[data-term] { cursor: help; }
+
+/* Glossary terms + pop-up */
+a.term { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--accent); text-underline-offset: 3px; cursor: help; }
+a.term:hover { color: var(--accent); text-decoration-style: solid; }
+.term-tip { position: absolute; z-index: 60; max-width: 320px; background: #1d2230; color: var(--text); border: 1px solid #343b4d; border-radius: 12px; padding: 13px 15px; box-shadow: 0 12px 30px rgba(0,0,0,.45); font-size: 14px; line-height: 1.5; }
+.term-tip b { display: block; font-size: 14px; margin-bottom: 4px; }
+.term-tip p { margin: 0 0 8px; color: #c9cede; }
+.term-tip a { font-size: 13px; font-weight: 600; }
+
+/* Company + country */
+.country { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .5px; padding: 1px 6px; border-radius: 5px; background: var(--bg2); border: 1px solid var(--line); color: var(--muted); vertical-align: 1px; white-space: nowrap; }
+.maker { margin: 14px 0 0; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.company-card .top { display: flex; gap: 8px; align-items: center; }
+.company-card .badges { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+.specs a { font-weight: 600; }
+
+/* Glossary page */
+.glossary { margin: 10px 0 0; }
+.gterm { padding: 18px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 80px; }
+.gterm:target { background: rgba(124,156,255,.07); border-radius: 10px; padding-left: 12px; padding-right: 12px; }
+.gterm dt { font-family: var(--serif); font-size: 20px; font-weight: 600; }
+.gterm dd { margin: 6px 0 0; }
+.gterm dd p { margin: 4px 0; }

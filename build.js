@@ -3,13 +3,43 @@
 const fs = require("fs");
 const path = require("path");
 const MODELS = require("./data/models.js");
+const COMPANIES = require("./data/companies.js");
+const GLOSSARY = require("./data/glossary.js");
+
+// ── Data checks: stop with a clear message instead of publishing a broken page.
+// (If a build fails on Cloudflare, the previous version stays live.)
+const VALID_TYPES = ["frontier", "proprietary", "open-weight", "open-source"];
+const REQUIRED = ["slug", "name", "company", "type", "context", "license", "summary", "sourceUrl", "verified"];
+const problems = [];
+const seen = new Set();
+MODELS.forEach((m, i) => {
+  const who = m.name || m.slug || `entry #${i + 1}`;
+  for (const f of REQUIRED) if (!m[f]) problems.push(`${who}: missing "${f}"`);
+  if (m.type && !VALID_TYPES.includes(m.type)) problems.push(`${who}: type "${m.type}" must be one of ${VALID_TYPES.join(", ")}`);
+  if (m.company && !COMPANIES[m.company]) problems.push(`${who}: unknown company "${m.company}". Add it to data/companies.js (valid: ${Object.keys(COMPANIES).join(", ")})`);
+  if (m.slug && !/^[a-z0-9-]+$/.test(m.slug)) problems.push(`${who}: slug "${m.slug}" may only use lowercase letters, numbers and dashes`);
+  if (m.slug && seen.has(m.slug)) problems.push(`${who}: slug "${m.slug}" is used twice`);
+  seen.add(m.slug);
+  for (const f of ["released", "verified"]) if (m[f] && !/^\d{4}-\d{2}(-\d{2})?$/.test(m[f])) problems.push(`${who}: ${f} "${m[f]}" should look like 2026-12 or 2026-12-20`);
+});
+for (const [id, c] of Object.entries(COMPANIES)) for (const f of ["name", "country", "code", "url", "about"]) if (!c[f]) problems.push(`Company ${id}: missing "${f}"`);
+if (problems.length) {
+  console.error("\nThe site was NOT built. Please fix these in the data files:\n\n- " + problems.join("\n- ") + "\n");
+  process.exit(1);
+}
+
+// Attach company name, country and website to every model.
+for (const m of MODELS) {
+  const co = COMPANIES[m.company];
+  Object.assign(m, { developer: co.name, country: co.country, countryCode: co.code, companyUrl: co.url });
+}
 
 const SITE = {
   name: "Vibe Thinking",
   url: "https://vibethinking.me",
   tagline: "The plain-English guide to AI models",
   description:
-    "Compare frontier, open-weight and open-source AI models in plain English: specs, licences, context windows, prices and which one to use.",
+    "Compare frontier, proprietary, open-weight and open-source AI models in plain English: who makes them, where, specs, licences, context windows, prices and which one to use.",
   updated: "2026-12-20",
   // Forms post to /api/contact, handled by the Cloudflare Worker in worker/.
   // Never put an email address in this repo.
@@ -36,15 +66,25 @@ const OUT = path.join(__dirname, "dist");
 const TYPES = {
   "frontier": {
     label: "Frontier",
-    long: "Frontier (closed) models",
+    long: "Frontier models",
     slug: "frontier-models",
-    blurb: "The most capable models from the big labs. You reach them only through an app or API: the weights stay private.",
+    term: "frontier",
+    blurb: "The flagship closed models from the four labs leading general-purpose AI: Anthropic (Claude), Google (Gemini), OpenAI (GPT) and xAI (Grok). Used through an app or API; the weights stay private.",
     points: ["Top of the leaderboards", "Pay per use, no hardware needed", "Weights, data and recipe are secret"],
+  },
+  "proprietary": {
+    label: "Proprietary",
+    long: "Proprietary models",
+    slug: "proprietary-models",
+    term: "proprietary",
+    blurb: "Closed models from companies outside the four frontier labs, such as Amazon, Microsoft and Mistral. Like frontier models, they're used only through an app or API.",
+    points: ["Often much cheaper than frontier", "Strong for specific clouds or regions", "Weights stay private"],
   },
   "open-weight": {
     label: "Open-weight",
     long: "Open-weight models",
     slug: "open-weight-models",
+    term: "open-weight",
     blurb: "You can download the trained weights and run or fine-tune them yourself, but the training data and full recipe are not published.",
     points: ["Run on your own hardware", "Fine-tune for your use case", "Licence terms vary: always check"],
   },
@@ -52,6 +92,7 @@ const TYPES = {
     label: "Open-source",
     long: "Open-source models",
     slug: "open-source-models",
+    term: "open-source",
     blurb: "Fully open: weights, training data and training code are all public under an open licence, so anyone can study or rebuild them.",
     points: ["Fully reproducible", "Auditable training data", "Best for research and trust"],
   },
@@ -59,7 +100,50 @@ const TYPES = {
 
 // ── helpers ──
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const badge = (t) => `<span class="badge ${t}">${TYPES[t].label}</span>`;
+const badge = (t) => `<span class="badge ${t}" data-term="${TYPES[t].term}" tabindex="0">${TYPES[t].label}</span>`;
+const countryTag = (m) => `<span class="country" title="${esc(m.country)}">${esc(m.countryCode)}</span>`;
+const companyLink = (m) => `<a href="/companies/${m.company}/">${esc(m.developer)}</a>`;
+
+// ── Glossary auto-linking ──
+// Wraps the FIRST mention of each glossary term on a page in a link that
+// shows a pop-up definition (assets/app.js). Skips text inside links,
+// headings, buttons, form fields, scripts, badges and chips.
+const TERM_INDEX = GLOSSARY.flatMap((g) => g.match.map((p) => ({ id: g.id, p })))
+  .sort((a, b) => b.p.length - a.p.length);
+const TERM_RE = new RegExp(
+  "(?<![\\w-])(" + TERM_INDEX.map((t) => t.p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![\\w-])", "gi");
+const termFor = (text) => {
+  const exact = TERM_INDEX.find((t) => t.p === text); // case-sensitive acronyms (MIT, API, MoE)
+  if (exact) return exact.id;
+  const t = TERM_INDEX.find((t) => t.p.toLowerCase() === text.toLowerCase() && !/[A-Z].*[A-Z]/.test(t.p));
+  return t && t.id;
+};
+const SKIP_TAGS = new Set(["a", "h1", "h2", "h3", "h4", "button", "select", "option", "textarea", "label", "script", "style", "summary", "th", "dt", "title"]);
+const VOID_TAGS = new Set(["br", "img", "input", "meta", "link", "hr", "source", "wbr"]);
+function linkTerms(html) {
+  const used = new Set(), stack = [];
+  const out = html.split(/(<[^>]+>)/).map((part) => {
+    if (part.startsWith("<")) {
+      const m = /^<\s*(\/)?\s*([a-z0-9]+)([^>]*)>/i.exec(part);
+      if (!m) return part;
+      const name = m[2].toLowerCase();
+      if (m[1]) { const i = stack.map((s) => s.name).lastIndexOf(name); if (i > -1) stack.length = i; }
+      else if (!VOID_TAGS.has(name) && !/\/>$/.test(part)) {
+        const skip = SKIP_TAGS.has(name) || /class="[^"]*\b(badge|chip|country|crumbs|no-terms)\b/.test(m[3]);
+        stack.push({ name, skip: skip || (stack.length && stack[stack.length - 1].skip) });
+      }
+      return part;
+    }
+    if (stack.length && stack[stack.length - 1].skip) return part;
+    return part.replace(TERM_RE, (match) => {
+      const id = termFor(match);
+      if (!id || used.has(id)) return match;
+      used.add(id);
+      return `<a class="term" href="/glossary/#${id}" data-term="${id}">${match}</a>`;
+    });
+  }).join("");
+  return { html: out, used };
+}
 const fmtDate = (ym) => {
   if (!ym) return "";
   const [y, m, d] = ym.split("-");
@@ -75,10 +159,18 @@ const write = (rel, html) => {
 const pages = [];
 const byReleased = [...MODELS].sort((a, b) => (b.released || "9999").localeCompare(a.released || "9999"));
 
-function layout({ title, description, pathname, body, jsonld = [], current = "", scripts = "" }) {
+function layout({ title, description, pathname, body, jsonld = [], current = "", scripts = "", terms = true }) {
   const canonical = SITE.url + pathname;
   const fullTitle = pathname === "/" ? `${SITE.name}: ${SITE.tagline}` : `${title} | ${SITE.name}`;
-  const nav = [["/models/", "Models"], ["/compare/", "Compare"], ["/guides/", "Guides"], ["/about/", "About"], ["/support/", "Support"]];
+  const nav = [["/models/", "Models"], ["/companies/", "Companies"], ["/compare/", "Compare"], ["/guides/", "Guides"], ["/glossary/", "Glossary"], ["/support/", "Support"]];
+  // Link glossary terms in the page body, and ship the definitions it needs
+  // (plus every term a badge on the page can point to).
+  const linked = terms ? linkTerms(body) : { html: body, used: new Set() };
+  body = linked.html;
+  for (const m of body.matchAll(/data-term="([a-z0-9-]+)"/g)) linked.used.add(m[1]);
+  if (scripts.includes("window.MODELS")) Object.values(TYPES).forEach((t) => linked.used.add(t.term));
+  const defs = Object.fromEntries(GLOSSARY.filter((g) => linked.used.has(g.id)).map((g) => [g.id, { t: g.term, d: g.short }]));
+  scripts = `window.TERMS=${JSON.stringify(defs)};` + scripts;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -122,7 +214,7 @@ ${body}
     <div><a class="logo" href="/">Vibe<span>Thinking</span></a><p>${SITE.tagline}. Independent, no hype, updated as models ship.</p><p class="small">Data last reviewed ${fmtDate(SITE.updated)}.</p></div>
     <div><h4>Models</h4>${Object.entries(TYPES).map(([, t]) => `<a href="/${t.slug}/">${t.long}</a>`).join("")}<a href="/models/">All models</a></div>
     <div><h4>Guides</h4>${GUIDES.map((g) => `<a href="/guides/${g.slug}/">${esc(g.short)}</a>`).join("")}</div>
-    <div><h4>Site</h4><a href="/compare/">Compare models</a><a href="/about/">About</a><a href="/support/">Support</a></div>
+    <div><h4>Site</h4><a href="/companies/">Companies</a><a href="/compare/">Compare models</a><a href="/glossary/">Glossary</a><a href="/about/">About</a><a href="/support/">Support</a></div>
   </div>
   <div class="acquire"><span><b>Interested in acquiring vibethinking.me?</b> The domain and site are available.</span><button class="btn" type="button" data-open-offer>Make an offer</button></div>
   <p class="small" style="margin-top:22px">© ${new Date(SITE.updated).getFullYear()} ${SITE.name}. Model names and trademarks belong to their owners. Specs come from each developer's own announcements: check the source link before relying on them.</p>
@@ -135,7 +227,7 @@ ${body}
 
 function modelCard(m) {
   return `<a class="card model-card" href="/models/${m.slug}/">
-  <div class="top"><span class="dev">${esc(m.developer)}</span>${badge(m.type)}</div>
+  <div class="top"><span class="dev">${esc(m.developer)} ${countryTag(m)}</span>${badge(m.type)}</div>
   <h3>${esc(m.name)}</h3>
   <p>${esc(m.summary.split(". ")[0])}.</p>
   <dl><dt>Context</dt><dd>${esc(m.context)}</dd><dt>Licence</dt><dd>${esc(m.license)}</dd>${m.released ? `<dt>Released</dt><dd>${fmtDate(m.released)}</dd>` : ""}</dl>
@@ -158,46 +250,54 @@ const faqHtml = (qa) => `<div class="faq">${qa.map(([q, a]) => `<details><summar
 const GUIDES = [
   {
     slug: "frontier-vs-open-weight-vs-open-source",
-    short: "Frontier vs open-weight vs open-source",
-    title: "Frontier vs Open-Weight vs Open-Source AI Models: What's the Difference?",
-    description: "A plain-English explanation of frontier, open-weight and open-source AI models: what each term means, the trade-offs, and how to choose.",
+    short: "Frontier vs proprietary vs open-weight vs open-source",
+    title: "Frontier, Proprietary, Open-Weight and Open-Source AI Models: What's the Difference?",
+    description: "A plain-English explanation of frontier, proprietary, open-weight and open-source AI models: what each term means, who makes them, the trade-offs, and how to choose.",
     body: () => `
-<p>People use "open" loosely when they talk about AI models. A model whose weights you can download is not necessarily open-source, and "frontier" says nothing about licensing. This guide sorts out the three terms you will see most often.</p>
-<div class="toc"><b>On this page</b><ol><li><a href="#frontier">Frontier (closed) models</a></li><li><a href="#open-weight">Open-weight models</a></li><li><a href="#open-source">Open-source models</a></li><li><a href="#table">Side-by-side table</a></li><li><a href="#choose">Which should you use?</a></li></ol></div>
-<h2 id="frontier">1. Frontier (closed) models</h2>
-<p><b>Frontier</b> means the leading edge of capability: the most powerful models available at any moment. Today almost all of them are <b>closed</b>. You can use them through an app (ChatGPT, Claude, Gemini) or a paid API, but the company keeps the model weights, the training data and the method private.</p>
+<p>People use "open" loosely when they talk about AI models. A model whose weights you can download is not necessarily open-source, and "frontier" says nothing about licensing. This guide explains the four categories we use on this site.</p>
+<div class="toc"><b>On this page</b><ol><li><a href="#frontier">Frontier models</a></li><li><a href="#proprietary">Proprietary models</a></li><li><a href="#open-weight">Open-weight models</a></li><li><a href="#open-source">Open-source models</a></li><li><a href="#table">Side-by-side table</a></li><li><a href="#choose">Which should you use?</a></li></ol></div>
+<h2 id="frontier">1. Frontier models</h2>
+<p>On this site, frontier means the flagship model lines of the four labs leading general-purpose AI: <a href="/companies/anthropic/">Anthropic</a> (Claude), <a href="/companies/google/">Google DeepMind</a> (Gemini), <a href="/companies/openai/">OpenAI</a> (GPT) and <a href="/companies/xai/">xAI</a> (Grok), all based in the United States (Google DeepMind's lab is in London). They are closed: you use them through an app or a paid API, and the company keeps the weights, the training data and the method private.</p>
 <p><b>Pros:</b> the best quality, nothing to install, constant upgrades. <b>Cons:</b> you pay per use, your data goes to the provider, and the model can change or be retired on the provider's schedule.</p>
+<p class="note">There's no single official definition of "frontier". Laws use training compute instead: the EU AI Act presumes "systemic risk" above 10<sup>25</sup> operations, and California's SB 53 defines frontier models above 10<sup>26</sup>. We use a simpler editorial rule and review it as the field changes.</p>
 <p>Examples: ${MODELS.filter((m) => m.type === "frontier").slice(0, 5).map((m) => `<a href="/models/${m.slug}/">${esc(m.name)}</a>`).join(", ")}.</p>
-<h2 id="open-weight">2. Open-weight models</h2>
+<h2 id="proprietary">2. Proprietary models</h2>
+<p>Proprietary models are closed too (no downloadable weights), but they come from companies outside the frontier four, for example <a href="/companies/amazon/">Amazon</a> (Nova), <a href="/companies/microsoft/">Microsoft</a> and <a href="/companies/mistral/">Mistral AI</a> (France). They're often much cheaper than frontier models and tied to a particular cloud or region.</p>
+<p>The same company can appear in several categories: Mistral sells closed models <i>and</i> releases open-weight ones, and Microsoft builds closed models alongside its open-weight Phi family. We classify each model by how <i>it</i> is released.</p>
+<p>Examples: ${MODELS.filter((m) => m.type === "proprietary").map((m) => `<a href="/models/${m.slug}/">${esc(m.name)}</a>`).join(", ")}.</p>
+<h2 id="open-weight">3. Open-weight models</h2>
 <p>An <b>open-weight</b> model publishes its trained <i>weights</i>: the billions of numbers that make up the model. You can download them, run the model on your own hardware and fine-tune it. What you usually <i>don't</i> get is the training data or the full recipe, so you can't rebuild it from scratch or fully audit what it learned.</p>
 <p>Licences vary a lot. Some are truly permissive (Apache 2.0, MIT). Others, like Meta's Llama licence or Google's Gemma terms, add usage rules or limits for very large companies. Always read the licence before you ship a product on one.</p>
 <p>Examples: ${MODELS.filter((m) => m.type === "open-weight").slice(0, 6).map((m) => `<a href="/models/${m.slug}/">${esc(m.name)}</a>`).join(", ")}.</p>
-<h2 id="open-source">3. Open-source models</h2>
+<h2 id="open-source">4. Open-source models</h2>
 <p>A truly <b>open-source</b> model releases everything needed to study and reproduce it: weights, training data, training code and usually intermediate checkpoints, under an open licence. This matches the Open Source Initiative's <i>Open Source AI Definition</i> (2024), which asks for enough information about the training data for a skilled person to rebuild a substantially equivalent system.</p>
 <p>Fully open models are rarer and usually a step behind the frontier, but they are invaluable for research, safety work and organisations that need to audit exactly what went into a model.</p>
 <p>Examples: ${MODELS.filter((m) => m.type === "open-source").map((m) => `<a href="/models/${m.slug}/">${esc(m.name)}</a>`).join(", ")}.</p>
 <h2 id="table">Side-by-side</h2>
 <div class="table-wrap"><table>
-<thead><tr><th></th><th>Frontier (closed)</th><th>Open-weight</th><th>Open-source</th></tr></thead>
+<thead><tr><th></th><th>Frontier</th><th>Proprietary</th><th>Open-weight</th><th>Open-source</th></tr></thead>
 <tbody>
-<tr><td>Download the weights?</td><td>No</td><td>Yes</td><td>Yes</td></tr>
-<tr><td>Training data public?</td><td>No</td><td>No (usually)</td><td>Yes</td></tr>
-<tr><td>Training code public?</td><td>No</td><td>Sometimes</td><td>Yes</td></tr>
-<tr><td>Run offline / privately?</td><td>No</td><td>Yes</td><td>Yes</td></tr>
-<tr><td>Fine-tune freely?</td><td>Limited, via the vendor</td><td>Yes, within licence terms</td><td>Yes</td></tr>
-<tr><td>Typical capability</td><td>Highest</td><td>Close behind</td><td>Further behind, closing</td></tr>
-<tr><td>Cost model</td><td>Pay per token</td><td>Your own hardware or a host</td><td>Your own hardware or a host</td></tr>
+<tr><td>Who makes them?</td><td>Anthropic, Google, OpenAI, xAI</td><td>Everyone else selling closed models</td><td>Many labs, often Chinese and US</td><td>Mostly non-profits and research groups</td></tr>
+<tr><td>Download the weights?</td><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Training data public?</td><td>No</td><td>No</td><td>No (usually)</td><td>Yes</td></tr>
+<tr><td>Training code public?</td><td>No</td><td>No</td><td>Sometimes</td><td>Yes</td></tr>
+<tr><td>Run offline / privately?</td><td>No</td><td>Sometimes, in your own cloud</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Fine-tune freely?</td><td>Limited, via the vendor</td><td>Limited, via the vendor</td><td>Yes, within licence terms</td><td>Yes</td></tr>
+<tr><td>Typical capability</td><td>Highest</td><td>Mid to high</td><td>Close behind frontier</td><td>Further behind, closing</td></tr>
+<tr><td>Cost model</td><td>Pay per token</td><td>Pay per token, often cheaper</td><td>Your own hardware or a host</td><td>Your own hardware or a host</td></tr>
 </tbody></table></div>
 <h2 id="choose">Which should you use?</h2>
 <ul>
 <li><b>You want the best answers with no setup:</b> a frontier model through its app or API.</li>
+<li><b>You want a closed model at a lower price, or one tied to your cloud:</b> a proprietary model.</li>
 <li><b>You need privacy, offline use or predictable costs at scale:</b> an open-weight model you host yourself.</li>
 <li><b>You need to audit or reproduce training, or you're doing research:</b> a fully open-source model.</li>
 </ul>
 <p>Still unsure? <a href="/compare/">Compare models side by side</a> or browse the <a href="/models/">full directory</a>.</p>`,
     faq: [
       ["Is an open-weight model the same as open-source?", "No. Open-weight means the trained weights can be downloaded. Open-source, in the strict sense, also requires the training data, code and recipe to be public under an open licence."],
-      ["What does 'frontier model' mean?", "A frontier model is one of the most capable AI models available at a given time, usually built by a large lab and served through an API or app rather than released for download."],
+      ["What does 'frontier model' mean?", "On this site, a frontier model is a flagship closed model from one of the four labs leading general-purpose AI: Anthropic (Claude), Google (Gemini), OpenAI (GPT) and xAI (Grok). Laws define it by training compute instead, e.g. above 10^26 operations in California's SB 53."],
+      ["What is the difference between frontier and proprietary models?", "Both are closed (no downloadable weights). Frontier models come from the four leading labs; proprietary models come from other companies such as Amazon, Microsoft or Mistral, and are often cheaper."],
       ["Is Llama open-source?", "Llama models are open-weight: the weights are downloadable under Meta's Llama Community License, but the training data is not released and the licence has usage restrictions, so it does not meet the OSI open-source definition."],
     ],
   },
@@ -286,12 +386,12 @@ write("index.html", layout({
 <section class="hero"><div class="wrap">
   <p class="eyebrow">AI model guide · updated ${fmtDate(SITE.updated)}</p>
   <h1>Every major AI model,<br>explained in plain English.</h1>
-  <p class="lede">Frontier, open-weight or open-source? Compare specs, licences, context windows and prices, and find the right model for your project in minutes.</p>
+  <p class="lede">Frontier, proprietary, open-weight or open-source? Compare specs, licences, context windows and prices, see who makes each model and where, and find the right one for your project in minutes.</p>
   <div class="cta"><a class="btn primary" href="/models/">Browse all models</a><a class="btn" href="/guides/frontier-vs-open-weight-vs-open-source/">What do the labels mean?</a></div>
-  <div class="stats"><div><b>${MODELS.length}</b><span>models tracked</span></div><div><b>${new Set(MODELS.map((m) => m.developer)).size}</b><span>developers</span></div><div><b>3</b><span>categories</span></div></div>
+  <div class="stats"><div><b>${MODELS.length}</b><span>models tracked</span></div><div><b>${new Set(MODELS.map((m) => m.company)).size}</b><span>companies</span></div><div><b>${new Set(MODELS.flatMap((m) => m.countryCode.split(" · "))).size}</b><span>countries</span></div></div>
 </div></section>
 <div class="wrap">
-<section class="block"><h2>Three kinds of AI model</h2>
+<section class="block"><h2>Four kinds of AI model</h2>
 <div class="grid three">${Object.entries(TYPES).map(([k, t]) => `<a class="card type-card" data-type="${k}" href="/${t.slug}/">${badge(k)}<h3>${t.long}</h3><p>${t.blurb}</p><ul>${t.points.map((p) => `<li>${p}</li>`).join("")}</ul><p style="margin-top:14px;color:var(--accent)">${count(k)} models →</p></a>`).join("")}</div>
 </section>
 ${Object.entries(TYPES).map(([k, t]) => `<section class="block"><div class="section-head"><h2>${t.long}</h2><a href="/${t.slug}/">See all ${t.label.toLowerCase()} →</a></div>
@@ -303,7 +403,7 @@ ${Object.entries(TYPES).map(([k, t]) => `<section class="block"><div class="sect
 // ── Directory ──
 write("models/index.html", layout({
   title: "All AI Models: Directory and Specs",
-  description: `Searchable directory of ${MODELS.length} AI models: frontier, open-weight and open-source. Filter by type and developer; sort by context window or release date.`,
+  description: `Searchable directory of ${MODELS.length} AI models: frontier, proprietary, open-weight and open-source. Filter by type and company; see each model's country of origin; sort by context window or release date.`,
   pathname: "/models/",
   current: "/models/",
   scripts: modelsJs,
@@ -316,13 +416,13 @@ write("models/index.html", layout({
 <p class="lede">Search and filter every model we track. Click a column to sort, or a model to read its full profile.</p>
 <div class="toolbar">
   <input id="q" type="search" placeholder="Search models, developers, licences, use cases…" aria-label="Search models">
-  <div class="seg" role="group" aria-label="Filter by type"><button data-type="all">All</button><button data-type="frontier">Frontier</button><button data-type="open-weight">Open-weight</button><button data-type="open-source">Open-source</button></div>
-  <select id="dev" aria-label="Filter by developer"><option value="">All developers</option></select>
+  <div class="seg" role="group" aria-label="Filter by type"><button data-type="all">All</button>${Object.entries(TYPES).map(([k, t]) => `<button data-type="${k}">${t.label}</button>`).join("")}</div>
+  <select id="dev" aria-label="Filter by company"><option value="">All companies</option></select>
 </div>
 <p class="muted small" id="count"></p>
 <div class="table-wrap"><table>
-<thead><tr><th data-sort="name">Model</th><th data-sort="developer">Developer</th><th data-sort="type">Type</th><th>Parameters</th><th data-sort="context">Context</th><th data-sort="license">Licence</th><th data-sort="released">Released</th></tr></thead>
-<tbody id="model-rows">${byReleased.map((m) => `<tr><td><a href="/models/${m.slug}/">${esc(m.name)}</a></td><td>${esc(m.developer)}</td><td>${badge(m.type)}</td><td>${esc(m.params)}</td><td>${esc(m.context)}</td><td>${esc(m.license)}</td><td>${esc(m.released || "—")}</td></tr>`).join("")}</tbody>
+<thead><tr><th data-sort="name">Model</th><th data-sort="developer">Company</th><th data-sort="country">Country</th><th data-sort="type">Type</th><th>Parameters</th><th data-sort="context">Context</th><th data-sort="license">Licence</th><th data-sort="released">Released</th></tr></thead>
+<tbody id="model-rows">${byReleased.map((m) => `<tr><td><a href="/models/${m.slug}/">${esc(m.name)}</a></td><td>${companyLink(m)}</td><td>${esc(m.country)}</td><td>${badge(m.type)}</td><td>${esc(m.params)}</td><td>${esc(m.context)}</td><td>${esc(m.license)}</td><td>${esc(m.released || "—")}</td></tr>`).join("")}</tbody>
 </table></div>
 </div>`,
 }));
@@ -338,7 +438,7 @@ for (const [k, t] of Object.entries(TYPES)) {
     body: `<div class="wrap"><p class="crumbs"><a href="/">Home</a> / ${t.long}</p>
 <div class="model-head">${badge(k)}<h1 style="margin-top:12px">${t.long}</h1><p class="lede">${t.blurb}</p></div>
 <div class="grid three" style="margin-top:30px">${list.map(modelCard).join("")}</div>
-<p class="note" style="margin-top:30px">Not sure how this differs from the other categories? Read <a href="/guides/frontier-vs-open-weight-vs-open-source/">frontier vs open-weight vs open-source</a>.</p>
+<p class="note" style="margin-top:30px">Not sure how this differs from the other categories? Read <a href="/guides/frontier-vs-open-weight-vs-open-source/">frontier vs proprietary vs open-weight vs open-source</a>.</p>
 </div>`,
   }));
 }
@@ -346,28 +446,30 @@ for (const [k, t] of Object.entries(TYPES)) {
 // ── Model pages ──
 for (const m of MODELS) {
   const t = TYPES[m.type];
-  const runAns = m.type === "frontier"
+  const closed = m.type === "frontier" || m.type === "proprietary";
+  const runAns = closed
     ? `No. ${m.name} is a closed model, so its weights are not released. You can use it through ${(m.access || []).join(", ")}.`
     : `Yes. ${m.name}'s weights can be downloaded. ${m.runLocal || ""}`.trim();
   const openAns = m.type === "open-source"
     ? `Yes. ${m.name} is fully open: ${(m.openArtifacts || []).join(", ").toLowerCase()} are public under the ${m.license} licence.`
     : m.type === "open-weight"
       ? `${m.name} is open-weight, not fully open-source. Its weights are downloadable under the ${m.license} licence, but the full training data is not published.`
-      : `No. ${m.name} is a proprietary model from ${m.developer}.`;
+      : `No. ${m.name} is a closed model from ${m.developer}: its weights, training data and code are not released.`;
   const qa = [
     [`Is ${m.name} open source?`, openAns],
     [`What is the context window of ${m.name}?`, `${m.name} supports a context window of ${m.context}${m.maxOutput ? `, with up to ${m.maxOutput} of output` : ""}.`],
     [`Can I run ${m.name} locally?`, runAns],
-    [`Who made ${m.name}?`, `${m.name} was developed by ${m.developer}${m.released ? ` and released in ${fmtDate(m.released)}` : ""}.`],
+    [`Who made ${m.name}, and where is it from?`, `${m.name} was developed by ${m.developer}, a company based in ${m.country}${m.released ? `, and released in ${fmtDate(m.released)}` : ""}.`],
   ];
   if (m.pricing) qa.push([`How much does ${m.name} cost?`, `${m.name} is priced at ${m.pricing} through the developer's API.`]);
-  const related = MODELS.filter((x) => x.slug !== m.slug && (x.developer === m.developer || x.type === m.type))
-    .sort((a, b) => (b.developer === m.developer) - (a.developer === m.developer)).slice(0, 3);
+  const related = MODELS.filter((x) => x.slug !== m.slug && (x.company === m.company || x.type === m.type))
+    .sort((a, b) => (b.company === m.company) - (a.company === m.company)).slice(0, 3);
   const spec = [
-    ["Developer", m.developer], ["Type", badge(m.type)], ["Released", fmtDate(m.released)], ["Parameters", m.params],
+    ["Company", companyLink(m)], ["Country", esc(m.country)], ["Website", `<a href="${esc(m.companyUrl)}" target="_blank" rel="noopener">${esc(new URL(m.companyUrl).hostname.replace(/^www\./, ""))} ↗</a>`],
+    ["Type", badge(m.type)], ["Released", fmtDate(m.released)], ["Parameters", m.params],
     ["Architecture", m.architecture], ["Context window", m.context], ["Max output", m.maxOutput],
     ["Licence", m.license], ["API price", m.pricing],
-  ].filter(([, v]) => v);
+  ].filter(([, v]) => v).map(([k, v]) => [k, ["Company", "Country", "Website", "Type"].includes(k) ? v : esc(v)]);
 
   write(`models/${m.slug}/index.html`, layout({
     title: `${m.name}: Specs, Context Window, Licence${m.pricing ? " & Price" : ""}`,
@@ -379,14 +481,15 @@ for (const m of MODELS) {
       faqLd(qa),
       {
         "@context": "https://schema.org", "@type": "SoftwareApplication", name: m.name, applicationCategory: "AI model",
-        author: { "@type": "Organization", name: m.developer }, ...(m.released ? { datePublished: m.released } : {}),
+        author: { "@type": "Organization", name: m.developer, url: m.companyUrl, address: { "@type": "PostalAddress", addressCountry: m.country } }, ...(m.released ? { datePublished: m.released } : {}),
         license: m.license, description: m.summary, url: `${SITE.url}/models/${m.slug}/`,
       },
     ],
     body: `<div class="wrap">
 <p class="crumbs"><a href="/">Home</a> / <a href="/models/">Models</a> / ${esc(m.name)}</p>
-<div class="model-head"><div class="meta">${badge(m.type)}<span class="muted">${esc(m.developer)}${m.released ? ` · ${fmtDate(m.released)}` : ""}</span></div>
-<h1>${esc(m.name)}</h1><p class="lede">${esc(m.summary)}</p></div>
+<div class="model-head"><div class="meta">${badge(m.type)}<span class="muted">${companyLink(m)} · ${esc(m.country)}${m.released ? ` · ${fmtDate(m.released)}` : ""}</span></div>
+<h1>${esc(m.name)}</h1><p class="lede">${esc(m.summary)}</p>
+<p class="maker">Made by <a href="/companies/${m.company}/"><b>${esc(m.developer)}</b></a> <span class="muted">(${esc(m.country)})</span> · <a href="${esc(m.companyUrl)}" target="_blank" rel="noopener">Official website ↗</a></p></div>
 <div class="layout"><article>
 <h2>What it's good for</h2><p>${(m.bestFor || []).map((b) => `<span class="chip">${esc(b)}</span>`).join("")}</p>
 <h2>How to use it</h2><p>${(m.access || []).map((a) => `<span class="chip">${esc(a)}</span>`).join("")}</p>
@@ -399,7 +502,7 @@ ${m.openArtifacts ? `<h2>What's released</h2><p>${m.openArtifacts.map((a) => `<s
 <h2>Related models</h2><div class="grid three">${related.map(modelCard).join("")}</div>
 <p style="margin-top:24px"><a class="btn" href="/compare/?m=${m.slug}${related[0] ? "," + related[0].slug : ""}">Compare ${esc(m.name)} with others →</a></p>
 </article>
-<aside class="specs">${spec.map(([k, v]) => `<div><span>${k}</span><span>${k === "Type" ? v : esc(v)}</span></div>`).join("")}</aside>
+<aside class="specs">${spec.map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join("")}</aside>
 </div></div>`,
   }));
 }
@@ -416,6 +519,67 @@ write("compare/index.html", layout({
 <p class="lede">Pick up to three models. The link updates as you go, so you can share the comparison.</p>
 <div class="compare-pickers"><select aria-label="Model 1"></select><select aria-label="Model 2"></select><select aria-label="Model 3"></select></div>
 <div id="compare-out"></div></div>`,
+}));
+
+// ── Companies ──
+const companyList = Object.entries(COMPANIES)
+  .map(([id, c]) => ({ id, ...c, models: byReleased.filter((m) => m.company === id) }))
+  .filter((c) => c.models.length)
+  .sort((a, b) => b.models.length - a.models.length || a.name.localeCompare(b.name));
+const typesOf = (c) => [...new Set(c.models.map((m) => m.type))];
+
+write("companies/index.html", layout({
+  title: "AI Companies and Labs: Who Makes Which Models",
+  description: `The ${companyList.length} companies behind today's AI models, from the US, China, France and the UK: their frontier, proprietary, open-weight and open-source models, with links to each official site.`,
+  pathname: "/companies/",
+  current: "/companies/",
+  jsonld: [breadcrumbLd([["Home", "/"], ["Companies", "/companies/"]])],
+  body: `<div class="wrap" style="padding-top:40px"><h1>AI companies and labs</h1>
+<p class="lede">Who makes each model, where they're based, and how open their releases are. Many companies release models in more than one category.</p>
+<div class="grid three" style="margin-top:28px">${companyList.map((c) => `<a class="card company-card" href="/companies/${c.id}/">
+  <div class="top"><span class="country" title="${esc(c.country)}">${esc(c.code)}</span><span class="dev">${esc(c.country)}</span></div>
+  <h3>${esc(c.name)}</h3><p>${esc(c.about)}</p>
+  <p class="badges">${typesOf(c).map(badge).join(" ")}</p>
+  <p style="margin-top:10px;color:var(--accent)">${c.models.length} model${c.models.length > 1 ? "s" : ""} →</p></a>`).join("")}</div></div>`,
+}));
+
+for (const c of companyList) {
+  write(`companies/${c.id}/index.html`, layout({
+    title: `${c.name} AI Models: Full Lineup and Specs`,
+    description: `Every ${c.name} AI model we track (${c.models.map((m) => m.name).slice(0, 5).join(", ")}), with specs, licences and openness. ${c.name} is based in ${c.country}.`.slice(0, 300),
+    pathname: `/companies/${c.id}/`,
+    current: "/companies/",
+    jsonld: [
+      breadcrumbLd([["Home", "/"], ["Companies", "/companies/"], [c.name, `/companies/${c.id}/`]]),
+      { "@context": "https://schema.org", "@type": "Organization", name: c.name, url: c.url, description: c.about, address: { "@type": "PostalAddress", addressCountry: c.country } },
+    ],
+    body: `<div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/companies/">Companies</a> / ${esc(c.name)}</p>
+<div class="model-head"><div class="meta"><span class="country" title="${esc(c.country)}">${esc(c.code)}</span><span class="muted">${esc(c.country)} · ${esc(c.hq)}</span></div>
+<h1>${esc(c.name)}</h1><p class="lede">${esc(c.about)}</p>
+<p class="maker"><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">Official website ↗</a></p></div>
+${Object.entries(TYPES).filter(([k]) => c.models.some((m) => m.type === k)).map(([k, t]) => `<section class="block"><h2>${t.long} from ${esc(c.name)}</h2>
+<div class="grid three">${c.models.filter((m) => m.type === k).map(modelCard).join("")}</div></section>`).join("")}
+<p class="note" style="margin-top:30px">We list models whose specs we've checked against ${esc(c.name)}'s own announcements. Missing one? <a href="/support/">Tell us</a>.</p>
+</div>`,
+  }));
+}
+
+// ── Glossary ──
+write("glossary/index.html", layout({
+  title: "AI Model Glossary: Plain-English Definitions",
+  description: "Plain-English definitions of AI model terms: frontier, proprietary, open-weight, open-source, weights, parameters, context window, tokens, mixture-of-experts and more.",
+  pathname: "/glossary/",
+  current: "/glossary/",
+  terms: false,
+  jsonld: [breadcrumbLd([["Home", "/"], ["Glossary", "/glossary/"]]), {
+    "@context": "https://schema.org", "@type": "DefinedTermSet", name: "Vibe Thinking AI glossary", url: `${SITE.url}/glossary/`,
+    hasDefinedTerm: GLOSSARY.map((g) => ({ "@type": "DefinedTerm", name: g.term, description: g.short, url: `${SITE.url}/glossary/#${g.id}` })),
+  }],
+  body: `<div class="wrap"><article class="article" style="padding-top:40px"><h1>Glossary</h1>
+<p class="lede">The jargon you'll meet on this site, in plain English. Across the site, underlined terms show these definitions when you hover over or tap them.</p>
+<div class="toc"><b>Terms</b><p>${[...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term)).map((g) => `<a href="#${g.id}">${esc(g.term)}</a>`).join(" · ")}</p></div>
+<dl class="glossary">${[...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term)).map((g) => `<div class="gterm" id="${g.id}"><dt>${esc(g.term)}</dt><dd><p>${esc(g.short)}</p>${g.long ? `<p class="muted">${esc(g.long)}</p>` : ""}</dd></div>`).join("")}</dl>
+</article></div>`,
 }));
 
 // ── Guides index + pages ──
@@ -447,13 +611,13 @@ for (const g of GUIDES) {
 // ── About ──
 write("about/index.html", layout({
   title: "About",
-  description: "About Vibe Thinking: an independent, plain-English guide to frontier, open-weight and open-source AI models.",
+  description: "About Vibe Thinking: an independent, plain-English guide to frontier, proprietary, open-weight and open-source AI models.",
   pathname: "/about/",
   current: "/about/",
   body: `<div class="wrap"><article class="article" style="padding-top:40px"><h1>About Vibe Thinking</h1>
 <p>Vibe Thinking is an independent guide to AI models. We explain what each model is, who made it, how open it really is, and what it's good for, without the hype.</p>
 <h2>How we collect data</h2><p>Every spec comes from the developer's own announcement, model card or documentation, and each model page links to its source with the date we last checked it. Where a developer hasn't published a figure (parameter counts for most closed models, for example), we say so rather than guess.</p>
-<h2>How we classify models</h2><p><b>Frontier</b>: closed, top-capability models served only through an API or app. <b>Open-weight</b>: downloadable weights, training data not released. <b>Open-source</b>: weights, data and code all public under an open licence. <a href="/guides/frontier-vs-open-weight-vs-open-source/">Read the full explanation.</a></p>
+<h2>How we classify models</h2><p><b>Frontier</b>: the flagship closed models from Anthropic, Google, OpenAI and xAI. <b>Proprietary</b>: closed models from every other company. <b>Open-weight</b>: downloadable weights, training data not released. <b>Open-source</b>: weights, data and code all public under an open licence. Each model is classified by how <i>it</i> is released, so one company can appear in several categories. <a href="/guides/frontier-vs-open-weight-vs-open-source/">Read the full explanation.</a></p>
 <h2>Spotted an error?</h2><p>Tell us on the <a href="/support/">support page</a> and we'll fix it.</p>
 <h2>Acquisition</h2><p>The vibethinking.me domain and this site are available for acquisition. <button class="linklike" type="button" data-open-offer>Make an offer</button>.</p>
 </article></div>`,

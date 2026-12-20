@@ -2,7 +2,10 @@
 // Vibe Thinking: model database
 // Edit this file, then run `node build.js` to regenerate the site.
 //
-// type:   "frontier"    = closed / proprietary, API or app only
+// company: id from data/companies.js (name, website, country)
+// type:   "frontier"    = closed flagship lines of the four leading labs
+//                         (Anthropic, Google, OpenAI, xAI)
+//         "proprietary" = closed models from any other company
 //         "open-weight" = weights downloadable, but training data
 //                         and full recipe are NOT released
 //         "open-source" = weights + training data + training code
@@ -16,7 +19,7 @@ module.exports = [
   {
     slug: "claude-fable-5-2",
     name: "Claude Fable 5.2",
-    developer: "Anthropic",
+    company: "anthropic",
     type: "frontier",
     params: "Not disclosed",
     context: "1M tokens",
@@ -34,7 +37,7 @@ module.exports = [
   {
     slug: "claude-opus-5-5",
     name: "Claude Opus 5.5",
-    developer: "Anthropic",
+    company: "anthropic",
     type: "frontier",
     params: "Not disclosed",
     context: "1M tokens",
@@ -52,7 +55,7 @@ module.exports = [
   {
     slug: "claude-sonnet-5-5",
     name: "Claude Sonnet 5.5",
-    developer: "Anthropic",
+    company: "anthropic",
     type: "frontier",
     params: "Not disclosed",
     context: "1M tokens",
@@ -70,7 +73,7 @@ module.exports = [
   {
     slug: "claude-haiku-5-5",
     name: "Claude Haiku 5.5",
-    developer: "Anthropic",
+    company: "anthropic",
     type: "frontier",
     params: "Not disclosed",
     context: "1M tokens",
@@ -88,7 +91,7 @@ module.exports = [
   {
     slug: "gpt-5",
     name: "GPT-5",
-    developer: "OpenAI",
+    company: "openai",
     type: "frontier",
     released: "2025-08",
     params: "Not disclosed",
@@ -107,7 +110,7 @@ module.exports = [
   {
     slug: "gemini-3-pro",
     name: "Gemini 3 Pro",
-    developer: "Google DeepMind",
+    company: "google",
     type: "frontier",
     released: "2025-11",
     params: "Not disclosed",
@@ -126,7 +129,7 @@ module.exports = [
   {
     slug: "grok-4",
     name: "Grok 4",
-    developer: "xAI",
+    company: "xai",
     type: "frontier",
     released: "2025-07",
     params: "Not disclosed",
@@ -142,11 +145,49 @@ module.exports = [
     verified: "2025-07-10",
   },
 
+  // ───────────── PROPRIETARY (closed, outside the big four) ─────────────
+  {
+    slug: "amazon-nova-pro",
+    name: "Amazon Nova Pro",
+    company: "amazon",
+    type: "proprietary",
+    released: "2024-12",
+    params: "Not disclosed",
+    context: "300K tokens",
+    modalities: ["Text in", "Image in", "Video in", "Text out"],
+    license: "Proprietary",
+    pricing: "$0.80 / $3.20 per million input / output tokens (at launch)",
+    access: ["Amazon Bedrock (AWS)"],
+    bestFor: ["Document and video understanding", "AWS-based apps", "Cost-efficient multimodal"],
+    summary:
+      "The mid-tier model of Amazon's Nova family, launched at AWS re:Invent 2024. It reads text, images and video, and is available only through Amazon Bedrock.",
+    sourceUrl: "https://aws.amazon.com/ai/generative-ai/nova/",
+    verified: "2024-12-03",
+  },
+  {
+    slug: "mistral-medium-3",
+    name: "Mistral Medium 3",
+    company: "mistral",
+    type: "proprietary",
+    released: "2025-05",
+    params: "Not disclosed",
+    context: "128K tokens",
+    modalities: ["Text in", "Image in", "Text out"],
+    license: "Proprietary",
+    pricing: "$0.40 / $2 per million input / output tokens (at launch)",
+    access: ["Mistral La Plateforme", "Le Chat", "Amazon SageMaker", "Google Vertex AI"],
+    bestFor: ["Enterprise deployments", "Coding", "Low-cost API use"],
+    summary:
+      "Mistral's closed commercial model, priced well below the frontier labs. Unlike Mistral's open-weight models, its weights aren't released, though companies can deploy it in their own cloud.",
+    sourceUrl: "https://mistral.ai/news/mistral-medium-3",
+    verified: "2025-05-07",
+  },
+
   // ───────────── OPEN-WEIGHT ─────────────
   {
     slug: "llama-4-maverick",
     name: "Llama 4 Maverick",
-    developer: "Meta",
+    company: "meta",
     type: "open-weight",
     released: "2025-04",
     params: "400B total (17B active, 128 experts)",
@@ -165,7 +206,7 @@ module.exports = [
   {
     slug: "llama-4-scout",
     name: "Llama 4 Scout",
-    developer: "Meta",
+    company: "meta",
     type: "open-weight",
     released: "2025-04",
     params: "109B total (17B active, 16 experts)",
@@ -184,7 +225,7 @@ module.exports = [
   {
     slug: "deepseek-r1",
     name: "DeepSeek-R1",
-    developer: "DeepSeek",
+    company: "deepseek",
     type: "open-weight",
     released: "2025-01",
     params: "671B total (37B active)",
@@ -203,7 +244,7 @@ module.exports = [
   {
     slug: "deepseek-v3",
     name: "DeepSeek-V3",
-    developer: "DeepSeek",
+    company: "deepseek",
     type: "open-weight",
     released: "2024-12",
     params: "671B total (37B active)",
@@ -222,7 +263,7 @@ module.exports = [
   {
     slug: "qwen3-235b-a22b",
     name: "Qwen3-235B-A22B",
-    developer: "Alibaba (Qwen)",
+    company: "alibaba",
     type: "open-weight",
     released: "2025-04",
     params: "235B total (22B active)",
@@ -241,7 +282,7 @@ module.exports = [
   {
     slug: "gpt-oss-120b",
     name: "gpt-oss-120b",
-    developer: "OpenAI",
+    company: "openai",
     type: "open-weight",
     released: "2025-08",
     params: "117B total (5.1B active)",
@@ -260,7 +301,7 @@ module.exports = [
   {
     slug: "gpt-oss-20b",
     name: "gpt-oss-20b",
-    developer: "OpenAI",
+    company: "openai",
     type: "open-weight",
     released: "2025-08",
     params: "21B total (3.6B active)",
@@ -279,7 +320,7 @@ module.exports = [
   {
     slug: "kimi-k2",
     name: "Kimi K2",
-    developer: "Moonshot AI",
+    company: "moonshot",
     type: "open-weight",
     released: "2025-07",
     params: "1T total (32B active)",
@@ -298,7 +339,7 @@ module.exports = [
   {
     slug: "glm-4-5",
     name: "GLM-4.5",
-    developer: "Z.ai (Zhipu AI)",
+    company: "zai",
     type: "open-weight",
     released: "2025-07",
     params: "355B total (32B active)",
@@ -317,7 +358,7 @@ module.exports = [
   {
     slug: "gemma-3-27b",
     name: "Gemma 3 27B",
-    developer: "Google DeepMind",
+    company: "google",
     type: "open-weight",
     released: "2025-03",
     params: "27B (dense)",
@@ -336,7 +377,7 @@ module.exports = [
   {
     slug: "mistral-small-3-1",
     name: "Mistral Small 3.1",
-    developer: "Mistral AI",
+    company: "mistral",
     type: "open-weight",
     released: "2025-03",
     params: "24B (dense)",
@@ -355,7 +396,7 @@ module.exports = [
   {
     slug: "phi-4",
     name: "Phi-4",
-    developer: "Microsoft",
+    company: "microsoft",
     type: "open-weight",
     released: "2024-12",
     params: "14B (dense)",
@@ -376,7 +417,7 @@ module.exports = [
   {
     slug: "olmo-2-32b",
     name: "OLMo 2 32B",
-    developer: "Allen Institute for AI (Ai2)",
+    company: "ai2",
     type: "open-source",
     released: "2025-03",
     params: "32B (dense)",
@@ -396,7 +437,7 @@ module.exports = [
   {
     slug: "smollm3-3b",
     name: "SmolLM3 3B",
-    developer: "Hugging Face",
+    company: "huggingface",
     type: "open-source",
     released: "2025-07",
     params: "3B (dense)",
@@ -416,7 +457,7 @@ module.exports = [
   {
     slug: "pythia-12b",
     name: "Pythia 12B",
-    developer: "EleutherAI",
+    company: "eleutherai",
     type: "open-source",
     released: "2023-04",
     params: "12B (dense)",
