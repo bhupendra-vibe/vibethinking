@@ -198,6 +198,22 @@ function navMenus() {
   return NAV_MENUS;
 }
 
+// ── Sharing helpers: plain links (no tracking scripts). JS swaps in the
+// live address on pages whose URL changes, like a compare view.
+function shareRow(url, text) {
+  const u = encodeURIComponent(url), t = encodeURIComponent(text);
+  const nets = [
+    ["linkedin", "LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
+    ["x", "X", `https://x.com/intent/post?url=${u}&text=${t}`],
+    ["whatsapp", "WhatsApp", `https://wa.me/?text=${t}%20${u}`],
+    ["reddit", "Reddit", `https://www.reddit.com/submit?url=${u}&title=${t}`],
+  ];
+  return `<div class="share no-terms" data-share data-text="${esc(text)}"><span class="share-label">Share</span><button type="button" class="share-btn" data-copy-link>Copy link</button>${nets.map(([k, l, h]) => `<a class="share-btn" data-net="${k}" href="${h}" target="_blank" rel="noopener nofollow">${l}</a>`).join("")}</div>`;
+}
+function citeBox(text) {
+  return `<div class="cite no-terms"><div><b>Cite this page</b><p class="cite-text">${esc(text)}</p></div><button type="button" class="share-btn" data-copy-cite>Copy</button></div>`;
+}
+
 function layout({ title, description, pathname, body, jsonld = [], current = "", scripts = "", terms = true }) {
   const canonical = SITE.url + pathname;
   const fullTitle = pathname === "/" ? `${SITE.name}: ${SITE.tagline}` : `${title} | ${SITE.name}`;
@@ -434,7 +450,7 @@ write("index.html", layout({
 </div></section>
 <div class="wrap">
 <section class="block"><h2>Four kinds of AI model</h2>
-<div class="grid three">${Object.entries(TYPES).map(([k, t]) => `<a class="card type-card" data-type="${k}" href="/${t.slug}/">${badge(k)}<h3>${t.long}</h3><p>${t.blurb}</p><ul>${t.points.map((p) => `<li>${p}</li>`).join("")}</ul><p style="margin-top:14px;color:var(--accent)">${count(k)} models →</p></a>`).join("")}</div>
+<div class="grid four">${Object.entries(TYPES).map(([k, t]) => `<a class="card type-card" data-type="${k}" href="/${t.slug}/">${badge(k)}<h3>${t.long}</h3><p>${t.blurb}</p><ul>${t.points.map((p) => `<li>${p}</li>`).join("")}</ul><p style="margin-top:14px;color:var(--accent)">${count(k)} models →</p></a>`).join("")}</div>
 </section>
 ${Object.entries(TYPES).map(([k, t]) => `<section class="block"><div class="section-head"><h2>${t.long}</h2><a href="/${t.slug}/">See all ${t.label.toLowerCase()} →</a></div>
 <div class="grid three">${byReleased.filter((m) => m.type === k).slice(0, 3).map(modelCard).join("")}</div></section>`).join("")}
@@ -542,6 +558,9 @@ ${m.openArtifacts ? `<h2>What's released</h2><p>${m.openArtifacts.map((a) => `<s
 <h2>Inputs and outputs</h2><p>${(m.modalities || []).map((a) => `<span class="chip">${esc(a)}</span>`).join("")}</p>
 <h2>FAQ</h2>${faqHtml(qa)}
 <p class="note" style="margin-top:26px">Source: <a href="${esc(m.sourceUrl)}" rel="nofollow noopener" target="_blank">${esc(m.developer)}</a>. Last checked ${fmtDate(m.verified)}. Specs can change: confirm with the developer before relying on them.</p>
+<p class="edit-link">Spotted something wrong or out of date? <a href="/support/?subject=${encodeURIComponent(`Correction: ${m.name}`)}">Suggest an edit</a></p>
+${shareRow(`${SITE.url}/models/${m.slug}/`, `${m.name}: who makes it, how open it is, and its key specs`)}
+${citeBox(`${m.name}: specs, licence and openness. Vibe Thinking, last checked ${fmtDate(m.verified)}. ${SITE.url}/models/${m.slug}/`)}
 <h2>Related models</h2><div class="grid three">${related.map(modelCard).join("")}</div>
 <p style="margin-top:24px"><a class="btn" href="/compare/?m=${m.slug}${related[0] ? "," + related[0].slug : ""}">Compare ${esc(m.name)} with others →</a></p>
 </article>
@@ -561,7 +580,8 @@ write("compare/index.html", layout({
   body: `<div class="wrap" style="padding-top:40px"><h1>Compare AI models</h1>
 <p class="lede">Pick up to three models. The link updates as you go, so you can share the comparison.</p>
 <div class="compare-pickers"><select aria-label="Model 1"></select><select aria-label="Model 2"></select><select aria-label="Model 3"></select></div>
-<div id="compare-out"></div></div>`,
+<div id="compare-out"></div>
+${shareRow(`${SITE.url}/compare/`, "Side-by-side AI model comparison")}</div>`,
 }));
 
 // ── Companies ──
@@ -579,7 +599,7 @@ write("companies/index.html", layout({
   jsonld: [breadcrumbLd([["Home", "/"], ["Companies", "/companies/"]])],
   body: `<div class="wrap" style="padding-top:40px"><h1>AI companies and labs</h1>
 <p class="lede">Who makes each model, where they're based, and how open their releases are. Many companies release models in more than one category.</p>
-<div class="grid three" style="margin-top:28px">${companyList.map((c) => `<a class="card company-card" href="/companies/${c.id}/">
+<div class="grid four" style="margin-top:28px">${companyList.map((c) => `<a class="card company-card" href="/companies/${c.id}/">
   <div class="top"><span class="country" title="${esc(c.country)}">${esc(c.code)}</span><span class="dev">${esc(c.country)}</span></div>
   <h3>${esc(c.name)}</h3><p>${esc(c.about)}</p>
   <p class="badges">${typesOf(c).map(badge).join(" ")}</p>
@@ -679,7 +699,8 @@ for (const g of GUIDES) {
     ],
     body: `<div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/guides/">Guides</a></p>
 <article class="article"><p class="eyebrow">Guide · updated ${fmtDate(SITE.updated)}</p><h1>${esc(g.title)}</h1>${g.body()}
-<h2>FAQ</h2>${faqHtml(g.faq)}</article></div>`,
+<h2>FAQ</h2>${faqHtml(g.faq)}
+${shareRow(`${SITE.url}/guides/${g.slug}/`, g.title)}</article></div>`,
   }));
 }
 

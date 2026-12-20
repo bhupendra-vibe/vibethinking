@@ -238,3 +238,39 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
   window.addEventListener("resize", hide);
 })();
+
+// ── Share row, cite box, support pre-fill ──
+(function () {
+  function copy(text, btn) {
+    var done = function () { var o = btn.textContent; btn.textContent = "Copied ✓"; setTimeout(function () { btn.textContent = o; }, 1600); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, function () { prompt("Copy this:", text); });
+    else prompt("Copy this:", text);
+  }
+  // Pages whose address changes (compare) share the live address.
+  function refresh() {
+    document.querySelectorAll("[data-share]").forEach(function (row) {
+      var url = location.href.split("#")[0], text = row.getAttribute("data-text") || document.title;
+      var u = encodeURIComponent(url), t = encodeURIComponent(text);
+      var h = {
+        linkedin: "https://www.linkedin.com/sharing/share-offsite/?url=" + u,
+        x: "https://x.com/intent/post?url=" + u + "&text=" + t,
+        whatsapp: "https://wa.me/?text=" + t + "%20" + u,
+        reddit: "https://www.reddit.com/submit?url=" + u + "&title=" + t
+      };
+      row.querySelectorAll("[data-net]").forEach(function (a) { a.href = h[a.getAttribute("data-net")]; });
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-copy-link],[data-copy-cite]");
+    if (!b) return;
+    if (b.hasAttribute("data-copy-link")) copy(location.href.split("#")[0], b);
+    else copy(b.closest(".cite").querySelector(".cite-text").textContent, b);
+  });
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-net]")) refresh(); }, true);
+  refresh();
+
+  // /support/?subject=... pre-fills the support form (from "Suggest an edit").
+  var subj = new URLSearchParams(location.search).get("subject");
+  var field = document.querySelector('form [name="subject"]');
+  if (subj && field && !field.value) { field.value = subj.slice(0, 150); var msg = document.querySelector('form [name="message"]'); if (msg) msg.placeholder = "What should we change? A link to the source helps."; }
+})();
