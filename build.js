@@ -175,6 +175,29 @@ const write = (rel, html) => {
 const pages = [];
 const byReleased = [...MODELS].sort((a, b) => (b.released || "9999").localeCompare(a.released || "9999"));
 
+// Drop-down menus for the top tabs (desktop hover / keyboard focus).
+// Built once, lazily, from the data, so new models/companies appear automatically.
+let NAV_MENUS = null;
+function navMenus() {
+  if (NAV_MENUS) return NAV_MENUS;
+  const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const coCount = {}, ctryCount = {};
+  for (const m of MODELS) {
+    coCount[m.company] = (coCount[m.company] || 0) + 1;
+    for (const c of m.country.split(" / ")) ctryCount[c] = (ctryCount[c] || 0) + 1;
+  }
+  const topCos = Object.keys(coCount).sort((a, b) => coCount[b] - coCount[a] || COMPANIES[a].name.localeCompare(COMPANIES[b].name)).slice(0, 8);
+  const countries = Object.keys(ctryCount).sort((a, b) => ctryCount[b] - ctryCount[a] || a.localeCompare(b));
+  NAV_MENUS = {
+    "/models/": [...Object.values(TYPES).map((t) => [`/${t.slug}/`, t.long]), ["/models/", "All models →"]],
+    "/companies/": [...topCos.map((id) => [`/companies/${id}/`, COMPANIES[id].name]), ["/companies/", "All companies →"]],
+    "/countries/": [...countries.map((c) => [`/countries/#${slug(c)}`, `${c} (${ctryCount[c]})`]), ["/countries/", "All countries →"]],
+    "/guides/": [...GUIDES.map((g) => [`/guides/${g.slug}/`, g.short]), ["/guides/", "All guides →"]],
+    "/support/": [["/support/", "Contact us"], ["/how-we-choose-models/", "How we choose models"], ["/about/", "About"]],
+  };
+  return NAV_MENUS;
+}
+
 function layout({ title, description, pathname, body, jsonld = [], current = "", scripts = "", terms = true }) {
   const canonical = SITE.url + pathname;
   const fullTitle = pathname === "/" ? `${SITE.name}: ${SITE.tagline}` : `${title} | ${SITE.name}`;
@@ -209,7 +232,11 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 <body>
 <header class="site-header"><div class="wrap">
   <a class="logo" href="/">Vibe<span>Thinking</span></a>
-  <nav class="nav" id="site-nav" aria-label="Main">${nav.map(([h, l]) => `<a href="${h}"${current === h ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
+  <nav class="nav" id="site-nav" aria-label="Main">${nav.map(([h, l]) => {
+    const link = `<a href="${h}"${current === h ? ' aria-current="page"' : ""}>${l}</a>`;
+    const items = navMenus()[h];
+    return items ? `<div class="nav-item">${link}<div class="nav-menu">${items.map(([u, t]) => `<a href="${u}">${esc(t)}</a>`).join("")}</div></div>` : link;
+  }).join("")}</nav>
   <button class="sale-tab" type="button" data-open-offer>For sale</button>
 </div></header>
 <dialog id="offer-dialog" aria-labelledby="offer-title">
