@@ -272,3 +272,4 @@ a.card.type-card, a.card.company-card { display: flex; flex-direction: column; }
 
 /* Phones: even tighter top spacing */
 @media (max-width: 640px) { .hero { padding: 24px 0 36px; } }
+.site-footer .updated { color: var(--muted); margin-top: 4px; }

@@ -272,13 +272,14 @@ ${body}
 </main>
 <footer class="site-footer"><div class="wrap">
   <div class="cols">
-    <div><a class="logo" href="/">Vibe<span>Thinking</span></a><p>${SITE.tagline}. Independent, no hype, updated as models ship.</p><p class="small">Data last reviewed ${fmtDate(SITE.updated)}.</p></div>
+    <div><a class="logo" href="/">Vibe<span>Thinking</span></a><p>${SITE.tagline}. Independent, no hype, updated as models ship.</p></div>
     <div><h4>Models</h4>${Object.entries(TYPES).map(([, t]) => `<a href="/${t.slug}/">${t.long}</a>`).join("")}<a href="/models/">All models</a></div>
     <div><h4>Guides</h4>${GUIDES.map((g) => `<a href="/guides/${g.slug}/">${esc(g.short)}</a>`).join("")}</div>
     <div><h4>Site</h4><a href="/companies/">Companies</a><a href="/countries/">Countries</a><a href="/compare/">Compare models</a><a href="/glossary/">Glossary</a><a href="/how-we-choose-models/">How we choose models</a><a href="/about/">About</a><a href="/support/">Support</a></div>
   </div>
   <div class="acquire"><span><b>Interested in acquiring vibethinking.me?</b> The domain and site are available.</span><button class="btn" type="button" data-open-offer>Make an offer</button></div>
   <p class="small disclaimer" style="margin-top:22px"><b>Disclaimer:</b> ${DISCLAIMER}</p>
+  <p class="small updated">Data last reviewed ${fmtDate(SITE.updated)}.</p>
   <p class="small">© ${new Date(SITE.updated).getFullYear()} ${SITE.name}. Model names and trademarks belong to their owners.</p>
 </div></footer>
 <script>${scripts}</script>
@@ -447,7 +448,7 @@ write("index.html", layout({
   jsonld: [{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE.url, description: SITE.description }],
   body: `
 <section class="hero"><div class="wrap">
-  <p class="eyebrow">AI model guide · updated ${fmtDate(SITE.updated)}</p>
+  <p class="eyebrow">AI model guide</p>
   <h1>Every major AI model,<br>explained in plain English.</h1>
   <p class="lede">Frontier, proprietary, open-weight or open-source? Compare specs, licences, context windows and prices, see who makes each model and where, and find the right one for your project in minutes.</p>
   <div class="cta"><a class="btn primary" href="/models/">Browse all models</a><a class="btn" href="/guides/frontier-vs-open-weight-vs-open-source/">What do the labels mean?</a></div>
@@ -703,7 +704,7 @@ for (const g of GUIDES) {
       faqLd(g.faq),
     ],
     body: `<div class="wrap"><p class="crumbs"><a href="/">Home</a> / <a href="/guides/">Guides</a></p>
-<article class="article"><p class="eyebrow">Guide · updated ${fmtDate(SITE.updated)}</p><h1>${esc(g.title)}</h1>${g.body()}
+<article class="article"><p class="eyebrow">Guide</p><h1>${esc(g.title)}</h1>${g.body()}
 <h2>FAQ</h2>${faqHtml(g.faq)}
 ${shareRow(`${SITE.url}/guides/${g.slug}/`, g.title)}</article></div>`,
   }));
