@@ -48,7 +48,7 @@ for (const m of MODELS) {
   Object.assign(m, { developer: co.name, country: co.country, countryCode: co.code, companyUrl: co.url });
 }
 
-const LOGO_SVG = (size = 64) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="vtg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c9cff"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#vtg)"/><path d="M13 22 L27 48 L41 22" fill="none" stroke="#0b0d12" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="15" r="3" fill="#fff"/><circle cx="52" cy="10" r="4" fill="#fff"/></svg>`;
+const LOGO_SVG = (size = 64) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="vtg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c9cff"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#vtg)"/><path d="M15 24 L32 54 L49 24" fill="none" stroke="#0b0d12" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="12" r="4.2" fill="#fff"/><circle cx="40" cy="12" r="4.2" fill="#fff"/><path d="M32 19 V36" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></svg>`;
 const DISCLAIMER = "For information only. VibeThinking is an independent guide, not professional, legal, financial or investment advice. AI models change fast: specs, prices and licences can change without notice. Always check the developer's official page and licence, and do your own research before you use, buy or build on any model.";
 
 const SITE = {
