@@ -76,7 +76,7 @@ module.exports = [
     modalities: ["Text in", "Image in", "Text out"],
     license: "Proprietary",
     pricing: "From $0.10 / $0.50 (Luna) to $8 / $40 (Astra) per million input / output tokens",
-    access: ["ChatGPT", "OpenAI API"],
+    access: ["ChatGPT", "OpenAI API", "Microsoft Azure", "Amazon Bedrock"],
     bestFor: ["General assistant", "Coding and agents", "Reasoning"],
     tiers: [
       { name: "GPT-6.3 Astra", for: "OpenAI's flagship for complex reasoning and coding", detail: "$8 / $40" },
@@ -120,7 +120,7 @@ module.exports = [
     modalities: ["Text in", "Image in", "Audio in", "Video in", "Documents in", "Text out"],
     license: "Proprietary",
     pricing: "From $1.50 / $7.50 (Helium, Hydrogen) to $4 / $20 (Carbon) per million input / output tokens",
-    access: ["Google AI Studio", "Gemini API"],
+    access: ["Gemini app", "Google AI Studio", "Gemini API", "Google Cloud (Vertex AI)"],
     bestFor: ["Video, audio and document input", "Long documents", "Reasoning and agents"],
     tiers: [
       { name: "Gemini Carbon", for: "Google's most capable reasoning model", detail: "$4 / $20" },

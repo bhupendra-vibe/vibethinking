@@ -170,6 +170,7 @@ const specLabel = (k, m) => {
   const id = k === "Type" ? TYPES[m.type].term : SPEC_TERMS[k];
   return id ? termLink(id, k) : k;
 };
+const listAnd = (xs) => xs.length <= 1 ? (xs[0] || "") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
 const fmtDate = (ym) => {
   if (!ym) return "";
   const [y, m, d] = ym.split("-");
@@ -603,7 +604,7 @@ for (const m of MODELS) {
 ${m.tiers && m.tiers.length ? `<h2>Versions in this family</h2><div class="table-wrap"><table class="tiers"><thead><tr><th>Version</th><th>Best for</th><th>${m.type === "frontier" || m.type === "proprietary" ? "Price per 1M tokens (in / out)" : "Size and hardware"}</th></tr></thead><tbody>${m.tiers.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.for || "")}</td><td>${esc(x.detail || "")}</td></tr>`).join("")}</tbody></table></div>` : ""}
 ${m.history && m.history.length ? `<h2 id="history">History</h2><ol class="history">${[...m.history].reverse().map((h, i) => `<li${i === 0 ? ' class="now"' : ""}><span class="h-date">${fmtDate(h.date)}</span><div><b>${esc(h.name)}</b><p>${esc(h.note)}</p></div></li>`).join("")}</ol>${m.historySources ? `<p class="muted small">Dates from: ${m.historySources.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="nofollow noopener">${esc(l)}</a>`).join(" · ")}</p>` : ""}` : ""}
 <h2>How to use it</h2><p>${(m.access || []).map((a) => `<span class="chip">${esc(a)}</span>`).join("")}</p>
-${m.runLocal ? `<p><b>Running it yourself:</b> ${esc(m.runLocal)}</p>` : `<p class="muted">${esc(m.name)} is closed: it's available only through the services above, not as a download.</p>`}
+${m.runLocal ? `<p><b>Running it yourself:</b> ${esc(m.runLocal)}</p>` : `<p class="muted">You can use ${esc(m.name)} only through ${listAnd((m.access || []).map((a) => /\b(API|app)\b/.test(a) ? "the " + a : a).map(esc))}. It's closed, so the model itself can't be downloaded.</p>`}
 ${m.openArtifacts ? `<h2>What's released</h2><p>${m.openArtifacts.map((a) => `<span class="chip">✓ ${esc(a)}</span>`).join("")}</p>` : ""}
 <h2>What "${t.label}" means</h2><p>${t.blurb} <a href="/guides/frontier-vs-open-weight-vs-open-source/">Learn more →</a></p>
 <h2>Inputs and outputs</h2><p>${(m.modalities || []).map((a) => `<span class="chip">${esc(a)}</span>`).join("")}</p>
