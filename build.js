@@ -484,6 +484,7 @@ write("index.html", layout({
   <p class="hero-facts">${MODELS.length} models · ${new Set(MODELS.map((m) => m.company)).size} companies · ${new Set(MODELS.flatMap((m) => m.countryCode.split(" · "))).size} countries</p>
 </div></section>
 <div class="wrap">
+<div class="home-split">
 <section class="block"><h2>Four kinds of AI model</h2>
 <div class="grid four">${Object.entries(TYPES).map(([k, t]) => {
   const all = MODELS.filter((m) => m.type === k).sort((x, y) => x.name.localeCompare(y.name));
@@ -494,7 +495,12 @@ write("index.html", layout({
 <p class="see-all"><a href="/${t.slug}/">See all →</a></p></div>`;
 }).join("")}</div>
 </section>
+<aside class="block whats-new"><h2>What's new</h2>
+<ul class="news-list">${MODELS.flatMap((m) => (m.history || []).map((h) => ({ ...h, m }))).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6).map((h) => `<li><span class="h-date">${fmtDate(h.date)}</span><div><a href="/models/${h.m.slug}/#history"><b>${esc(h.name.toLowerCase().startsWith(h.m.name.toLowerCase()) ? h.name : h.m.name + " " + h.name)}</b></a> <span class="muted small">· ${esc(h.m.developer)}</span><p>${esc(h.note)}</p></div></li>`).join("")}</ul>
+</aside>
+</div>
 <section class="block guides-strip"><h2>New to AI models? Start here</h2>
+<form class="start-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Ask anything, e.g. which models can run on a laptop?" aria-label="Ask a question about AI models"><button class="btn primary" type="submit">Ask</button></form>
 <ul class="link-row">${GUIDES.map((g) => `<li><a href="/guides/${g.slug}/">${esc(g.short)}</a></li>`).join("")}<li><a href="/guides/glossary/">Glossary of AI terms</a></li></ul>
 </section>
 <p class="home-share">Found this useful? <a href="/share/">Share it or credit us →</a></p>
@@ -595,7 +601,7 @@ for (const m of MODELS) {
 <div class="layout"><article>
 <h2>What it's good for</h2><p>${(m.bestFor || []).map((b) => `<span class="chip">${esc(b)}</span>`).join("")}</p>
 ${m.tiers && m.tiers.length ? `<h2>Versions in this family</h2><div class="table-wrap"><table class="tiers"><thead><tr><th>Version</th><th>Best for</th><th>${m.type === "frontier" || m.type === "proprietary" ? "Price per 1M tokens (in / out)" : "Size and hardware"}</th></tr></thead><tbody>${m.tiers.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.for || "")}</td><td>${esc(x.detail || "")}</td></tr>`).join("")}</tbody></table></div>` : ""}
-${m.history && m.history.length ? `<h2>History</h2><ol class="history">${[...m.history].reverse().map((h, i) => `<li${i === 0 ? ' class="now"' : ""}><span class="h-date">${fmtDate(h.date)}</span><div><b>${esc(h.name)}</b><p>${esc(h.note)}</p></div></li>`).join("")}</ol>${m.historySources ? `<p class="muted small">Dates from: ${m.historySources.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="nofollow noopener">${esc(l)}</a>`).join(" · ")}</p>` : ""}` : ""}
+${m.history && m.history.length ? `<h2 id="history">History</h2><ol class="history">${[...m.history].reverse().map((h, i) => `<li${i === 0 ? ' class="now"' : ""}><span class="h-date">${fmtDate(h.date)}</span><div><b>${esc(h.name)}</b><p>${esc(h.note)}</p></div></li>`).join("")}</ol>${m.historySources ? `<p class="muted small">Dates from: ${m.historySources.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="nofollow noopener">${esc(l)}</a>`).join(" · ")}</p>` : ""}` : ""}
 <h2>How to use it</h2><p>${(m.access || []).map((a) => `<span class="chip">${esc(a)}</span>`).join("")}</p>
 ${m.runLocal ? `<p><b>Running it yourself:</b> ${esc(m.runLocal)}</p>` : `<p class="muted">${esc(m.name)} is closed: it's available only through the services above, not as a download.</p>`}
 ${m.openArtifacts ? `<h2>What's released</h2><p>${m.openArtifacts.map((a) => `<span class="chip">✓ ${esc(a)}</span>`).join("")}</p>` : ""}

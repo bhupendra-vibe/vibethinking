@@ -449,3 +449,25 @@ html { overflow-x: clip; }
 .history b { display: block; }
 .history p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
 @media (max-width: 640px) { .history li { grid-template-columns: 1fr; gap: 0; } }
+/* Home: What's new (built from every family's history) */
+.news-list { list-style: none; padding: 0; margin: 6px 0 0; border-top: 1px solid var(--line); }
+.news-list li { display: grid; grid-template-columns: 92px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.news-list .h-date { color: var(--muted); font-size: 14px; padding-top: 2px; white-space: nowrap; }
+.news-list p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 640px) { .news-list li { grid-template-columns: 1fr; gap: 2px; } }
+/* Start here: ask box */
+.start-search { display: flex; gap: 10px; max-width: 640px; margin: 4px 0 16px; }
+.start-search input { flex: 1; min-width: 0; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; background: var(--card); color: var(--text); }
+.start-search input:focus { outline: none; border-color: var(--accent); }
+/* Home: What's new sits in a right-hand column on wide screens */
+.hero + .wrap > .home-split > .block { padding-top: 28px; }
+.hero + .wrap > .home-split > .block > h2 { margin-top: 0; }
+@media (min-width: 1100px) {
+  .home-split { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 36px; align-items: start; }
+  .whats-new { position: sticky; top: 84px; }
+  .whats-new h2 { font-size: 22px; }
+  .whats-new .news-list li { grid-template-columns: 1fr; gap: 2px; padding: 11px 0; }
+  .whats-new .news-list p { font-size: 14px; }
+}
+/* Phones and tablets: keep What's new short */
+@media (max-width: 1099px) { .whats-new .news-list li:nth-child(n+4) { display: none; } }
