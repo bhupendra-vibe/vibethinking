@@ -418,3 +418,22 @@ html { overflow-x: clip; }
   .contact-link .ct-ico { display: block; }
   .contact-link .ct-text { display: none; }
 }
+/* Wide screens: one row like Hugging Face: logo, search, tabs, then Contact and Buy this site.
+   Narrower screens and phones keep the two-row layout. */
+@media (min-width: 1180px) {
+  .site-header { border-bottom: 1px solid var(--line); }
+  .site-header .wrap { flex-wrap: nowrap; height: 62px; padding-top: 0; column-gap: 12px; }
+  .site-header .logo { margin-right: 10px; }
+  .site-header .head-search { margin-right: 18px; }
+  .site-header .head-search input { width: 210px; }
+  .site-header .head-search input:focus { width: 250px; }
+  .site-header .nav { order: 0; width: auto; margin: 0 auto 0 0; padding: 0; gap: 24px; }
+  .site-header .nav::before { display: none; }
+  .site-header .nav > a, .site-header .nav-item > a { padding: 20px 0; }
+  .site-header .contact-link { margin-left: 8px; }
+  .nav-menu { top: 100% !important; }
+}
+@media (min-width: 1180px) {
+  .site-header .nav { order: 1; }
+  .site-header .contact-link, .site-header .sale-tab { order: 2; }
+}
