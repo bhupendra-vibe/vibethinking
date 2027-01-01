@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{background:radial-gradient(800px 500px at 0% 0%,rgba(59,91,219,.09),transparent 60%),radial-gradient(700px 500px at 100% 100%,rgba(112,72,232,.09),transparent 60%),#fff;color:#15181f;font-family:"Segoe UI",system-ui,sans-serif;padding:76px 76px 64px;display:flex;flex-direction:column;border-bottom:12px solid #3b5bdb}
+.brand{display:flex;align-items:center;gap:18px;font-family:"Palatino Linotype",Georgia,serif;font-size:40px;font-weight:600}
+.brand span{color:#3b5bdb}
+h1{font-family:"Palatino Linotype",Georgia,serif;font-size:74px;line-height:1.06;letter-spacing:-1px;margin:58px 0 18px}
+h1 em{font-style:normal;color:#3b5bdb}
+.sub{font-size:30px;color:#5b6273;line-height:1.4;margin-bottom:46px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;flex:1}
+.card{border:2px solid #e3e6ec;border-top:7px solid var(--c);border-radius:20px;padding:26px 28px;background:#fff}
+.chip{display:inline-block;font-size:21px;font-weight:700;color:var(--c);border:2px solid var(--c);border-radius:999px;padding:4px 14px}
+.card p{font-size:22px;color:#5b6273;margin:14px 0 12px;line-height:1.35}
+.card ul{list-style:none;padding:0;font-size:27px;font-weight:600;line-height:1.5}
+.card ul li.more{font-size:22px;font-weight:600;color:#5b6273}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:40px;font-size:27px;color:#5b6273}
+.foot b{color:#15181f}
+.url{font-weight:700;color:#3b5bdb;font-size:30px}
+</style></head><body>
+<div class="brand"><svg width="64" height="64" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c9cff"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><path d="M15 24 L32 54 L49 24" fill="none" stroke="#0b0d12" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="12" r="4.2" fill="#fff"/><circle cx="40" cy="12" r="4.2" fill="#fff"/><path d="M32 19 V36" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></svg><div>Vibe<span>Thinking</span></div></div>
+<h1>Every major AI model,<br><em>in four kinds.</em></h1>
+<div class="sub">Who makes it, where it's from, how open it is,<br>and how each family got here. In plain English.</div>
+<div class="grid">
+ <div class="card" style="--c:#7048e8"><span class="chip">Frontier</span><p>Flagships from the four leading labs. Closed.</p><ul><li>Claude</li><li>Gemini</li><li>GPT</li><li>Grok</li></ul></div>
+ <div class="card" style="--c:#1c7ed6"><span class="chip">Proprietary</span><p>Closed models from other companies.</p><ul><li>Amazon Nova</li><li>Mistral Medium</li></ul></div>
+ <div class="card" style="--c:#b45309"><span class="chip">Open-weight</span><p>Download and run it. Training data private.</p><ul><li>DeepSeek</li><li>Qwen</li><li>Llama</li><li>Gemma</li><li class="more">+ Kimi, GLM, gpt-oss and more</li></ul></div>
+ <div class="card" style="--c:#0f8a5f"><span class="chip">Open-source</span><p>Weights, data and code all public.</p><ul><li>OLMo</li><li>SmolLM</li><li>Pythia</li></ul></div>
+</div>
+<div class="foot"><div><b>19</b> model families · <b>16</b> companies · <b>5</b> countries</div><div class="url">vibethinking.me</div></div>
+</body></html>

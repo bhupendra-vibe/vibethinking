@@ -473,3 +473,8 @@ html { overflow-x: clip; }
 @media (max-width: 1099px) { .whats-new .news-list li:nth-child(n+4) { display: none; } }
 /* What's new scrolls with the page (no sticky pinning) */
 @media (min-width: 1100px) { .whats-new { position: static; } }
+/* Phones and tablets: breathing space between the logo row and the tab band */
+@media (max-width: 1179px) {
+  .site-header .wrap { padding-top: 12px; }
+  .site-header .nav { margin-top: 10px; }
+}
