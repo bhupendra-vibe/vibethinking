@@ -122,6 +122,7 @@ async function search(request, env, url, h) {
     await cache.put(key, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" } }));
     return new Response(body, { status: 200, headers: { "Content-Type": "application/json", "X-Cache": "MISS", ...h } });
   } catch (e) {
+    console.error("search failed:", e && (e.message || String(e)));
     // Free allowance used up, or the index is still building: the page falls back to instant results.
     return json({ answer: null, sources: [], message: "AI answer unavailable right now" }, 503, h);
   }

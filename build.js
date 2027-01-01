@@ -995,7 +995,9 @@ const facts = [`VibeThinking fact sheet (data last reviewed ${SITE.updated}). Vi
     m.bestFor ? `Best for: ${[].concat(m.bestFor).join(", ")}` : "",
   ].filter(Boolean).join(" | ")),
   "RECOMMENDED MODELS BY USE CASE (from the Choose a model page, " + SITE.url + "/choose/; use these for 'best model for...' and beginner questions):",
-  ...USECASES.map((u) => `${u.title} (${u.ask}) ${SITE.url}/choose/#${u.slug} | Top picks: ${u.picks.map((p) => `${MODELS.find((m) => m.slug === p.m).name} ${p.v} (${p.why})`).join("; ")}${u.open ? ` | Free to download: ${u.open.map((p) => `${MODELS.find((m) => m.slug === p.m).name} ${p.v} (${p.why})`).join("; ")}` : ""}${u.note ? ` | Note: ${u.note}` : ""}`)].join("\n");
+  // Kept short: Cloudflare AI Search refuses a question over 16 KB including this sheet.
+  ...USECASES.map((u) => `${u.title}: ${u.picks.map((p) => `${MODELS.find((m) => m.slug === p.m).name} (${p.v})`).join(", ")}${u.open ? `; free to download: ${u.open.map((p) => `${MODELS.find((m) => m.slug === p.m).name} (${p.v})`).join(", ")}` : ""}`)].join("\n");
+if (Buffer.byteLength(facts) > 12000) { console.error(`\nThe site was NOT built: search-facts.txt is ${Buffer.byteLength(facts)} bytes; keep it under 12000 (AI Search's 16 KB limit includes the instructions).\n`); process.exit(1); }
 fs.writeFileSync(path.join(OUT, "search-facts.txt"), facts + "\n");
 
 console.log(`Built ${pages.length} pages + sitemap.xml + robots.txt + llms.txt → dist/`);
