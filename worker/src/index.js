@@ -81,8 +81,20 @@ export default {
 // Answers are cached for a day per question, so repeat questions don't use
 // the monthly free allowance. Nothing about the visitor is stored or logged.
 const SYSTEM = `You answer questions for VibeThinking (vibethinking.me), a plain-English guide to AI models.
-Use ONLY the provided website content. Answer in 2 to 4 short, plain-English sentences, no jargon without a quick explanation.
-If the content doesn't cover the question, say "VibeThinking doesn't cover that yet." Do not give investment, legal or medical advice.`;
+Use ONLY the fact sheet and the website content provided. The fact sheet lists EVERY model family on the site: for questions that compare models (cheapest, biggest, longest context, most open, best for a laptop), look across all of them, not just one family.
+Answer in 2 to 4 short, plain-English sentences, naming specific models and prices where relevant. Explain any jargon in a few words.
+If neither covers the question, say "VibeThinking doesn't cover that yet." Do not give investment, legal or medical advice.`;
+
+// The fact sheet is built with the site (dist/search-facts.txt); keep a copy for 10 minutes.
+let FACTS = { text: "", at: 0 };
+async function facts() {
+  if (FACTS.text && Date.now() - FACTS.at < 600000) return FACTS.text;
+  try {
+    const r = await fetch("https://vibethinking.me/search-facts.txt", { cf: { cacheTtl: 600, cacheEverything: true } });
+    if (r.ok) FACTS = { text: (await r.text()).slice(0, 20000), at: Date.now() };
+  } catch {}
+  return FACTS.text;
+}
 
 async function search(request, env, url, h) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
@@ -92,14 +104,14 @@ async function search(request, env, url, h) {
   if (!env.AI_SEARCH) return json({ answer: null, message: "Search not configured" }, 503, h);
 
   const cache = caches.default;
-  const key = new Request(`https://vibethinking.me/api/search-cache?q=${encodeURIComponent(q.toLowerCase())}`);
+  const key = new Request(`https://vibethinking.me/api/search-cache?v=2&q=${encodeURIComponent(q.toLowerCase())}`);
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: 200, headers: { "Content-Type": "application/json", "X-Cache": "HIT", ...h } });
 
   try {
     const r = await env.AI_SEARCH.get("site").chatCompletions({
-      messages: [{ role: "system", content: SYSTEM }, { role: "user", content: q }],
-      ai_search_options: { retrieval: { max_num_results: 6 }, query_rewrite: { enabled: true } },
+      messages: [{ role: "system", content: SYSTEM + "\n\nFACT SHEET:\n" + (await facts()) }, { role: "user", content: q }],
+      ai_search_options: { retrieval: { max_num_results: 6 }, query_rewrite: { enabled: false } },
     });
     const seen = new Set();
     const sources = (r.chunks || [])

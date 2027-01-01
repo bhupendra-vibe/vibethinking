@@ -962,4 +962,16 @@ const llms = [
 ].join("\n");
 fs.writeFileSync(path.join(OUT, "llms.txt"), llms);
 
+// ── search-facts.txt: one compact line per family, read by the site search (worker/)
+// so questions that compare models ("cheapest", "longest context") see every model.
+const facts = [`VibeThinking fact sheet (data last reviewed ${SITE.updated}). Prices are per million input / output tokens through the maker's API; open-weight and open-source models are free to download and run on your own hardware.`,
+  ...MODELS.map((m) => [
+    `${m.name} (${TYPES[m.type].long.replace(/ models$/, "")}, by ${m.developer || m.company}) ${SITE.url}/models/${m.slug}/`,
+    m.pricing ? `Price: ${m.pricing}` : "Price: free to download (you pay for your own hardware or a hosting provider)",
+    `Context: ${m.context}`, `Licence: ${m.license}`, m.params ? `Size: ${m.params}` : "",
+    (m.tiers || []).length ? `Versions: ${m.tiers.map((t) => `${t.name} (${t.for}${t.detail ? "; " + t.detail : ""})`).join("; ")}` : "",
+    m.bestFor ? `Best for: ${[].concat(m.bestFor).join(", ")}` : "",
+  ].filter(Boolean).join(" | "))].join("\n");
+fs.writeFileSync(path.join(OUT, "search-facts.txt"), facts + "\n");
+
 console.log(`Built ${pages.length} pages + sitemap.xml + robots.txt + llms.txt → dist/`);
