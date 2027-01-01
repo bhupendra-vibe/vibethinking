@@ -486,3 +486,30 @@ html { overflow-x: clip; }
 .ai-more a:hover { border-color: var(--accent); }
 .ai-answer .ai-q { margin: 6px 0 4px; font-size: 15px; color: var(--muted); }
 .ai-answer .ai-q b { color: var(--text); }
+/* Choose a model: use-case chips and panels */
+.uc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 18px; }
+.uc-chips a { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-size: 14.5px; font-weight: 600; text-decoration: none; }
+.uc-chips a:hover { border-color: var(--accent); }
+.uc-chips a[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.uc-list { display: grid; gap: 16px; }
+.js-uc .uc-list .uc:not(.on) { display: none; }
+.uc h3 { margin: 0 0 4px; }
+.uc h4 { margin: 18px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+.uc-picks { margin: 0; padding-left: 22px; }
+.uc-picks li { margin: 0 0 10px; }
+.uc-picks li > a { font-weight: 700; }
+.uc-picks .uc-v { color: var(--muted); font-size: 14.5px; }
+.uc-picks .badge { margin-left: 6px; vertical-align: 1px; }
+.uc-picks p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.uc-ask { margin-top: 22px; }
+.nav-long { }
+@media (max-width: 640px) { .nav-long { display: none; } }
+@media (min-width: 1180px) and (max-width: 1299px) { .nav-long { display: none; } }
+#decide { padding-top: 8px; }
+.uc .eyebrow { margin: 0 0 2px; }
+/* Phones: use-case buttons in one swipeable row */
+@media (max-width: 640px) {
+  .uc-chips { flex-wrap: nowrap; overflow-x: auto; margin-left: -16px; margin-right: -16px; padding: 2px 16px 8px; scrollbar-width: none; }
+  .uc-chips::-webkit-scrollbar { display: none; }
+  .uc-chips a { flex: 0 0 auto; }
+}

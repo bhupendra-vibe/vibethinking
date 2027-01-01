@@ -98,7 +98,7 @@
       ["Best for", function (m) { return esc((m.bestFor || []).join(", ")); }]];
     function draw() {
       var picked = sels.map(function (s) { return M.find(function (m) { return m.slug === s.value; }); }).filter(Boolean);
-      var u = new URL(location); u.searchParams.set("m", picked.map(function (m) { return m.slug; }).join(",")); history.replaceState(null, "", u);
+      if (draw.ready || p.get("m")) { var u = new URL(location); u.searchParams.set("m", picked.map(function (m) { return m.slug; }).join(",")); history.replaceState(null, "", u); }
       if (!picked.length) { cmp.innerHTML = '<p class="empty">Pick at least one model above.</p>'; return; }
       cmp.innerHTML = '<div class="table-wrap"><table class="compare-table"><thead><tr><th></th>' +
         picked.map(function (m) { return '<th><a href="/models/' + m.slug + '/">' + esc(m.name) + "</a></th>"; }).join("") +
@@ -109,7 +109,7 @@
           }).join("") + "</tr>";
         }).join("") + "</tbody></table></div>";
     }
-    draw();
+    draw(); draw.ready = true;
   }
 })();
 
@@ -340,6 +340,29 @@
     history.replaceState(null, "", "/search/?q=" + encodeURIComponent(q));
     instant(q); ask(q);
   });
-  var q0 = new URLSearchParams(location.search).get("q");
+  // Questions are capped at 100 characters (the boxes' maxlength; the search code caps at 120).
+  // A use case typed on the Choose a model page arrives as ?uc= and is asked as a recommendation.
+  var sp = new URLSearchParams(location.search), uc = (sp.get("uc") || "").trim().slice(0, 100);
+  var q0 = uc ? "Best AI model for: " + uc : (sp.get("q") || "").slice(0, 120);
+  if (uc) history.replaceState(null, "", "/search/?q=" + encodeURIComponent(q0));
   if (q0) { input.value = q0; instant(q0); ask(q0); } else input.focus();
+})();
+
+// ── Choose a model: use-case chips show one use case at a time ──
+(function () {
+  var chips = document.querySelectorAll("[data-uc]");
+  if (!chips.length) return;
+  document.documentElement.classList.add("js-uc");
+  function pick(slug, scroll) {
+    var found = false;
+    document.querySelectorAll("[data-uc-panel]").forEach(function (p) { var on = p.getAttribute("data-uc-panel") === slug; p.classList.toggle("on", on); if (on) found = true; });
+    if (!found) return false;
+    chips.forEach(function (c) { var on = c.getAttribute("data-uc") === slug; c.setAttribute("aria-selected", on ? "true" : "false"); if (on && c.parentNode.scrollWidth > c.parentNode.clientWidth) c.parentNode.scrollLeft = c.offsetLeft - c.parentNode.offsetLeft - 16; });
+    if (scroll) document.getElementById("decide").scrollIntoView({ block: "start" });
+    return true;
+  }
+  chips.forEach(function (c) { c.addEventListener("click", function (e) { e.preventDefault(); var s = c.getAttribute("data-uc"); pick(s); history.replaceState(null, "", location.pathname + location.search + "#" + s); }); });
+  var h = location.hash.slice(1);
+  if (!(h && pick(h, true))) pick(chips[0].getAttribute("data-uc"));
+  window.addEventListener("hashchange", function () { pick(location.hash.slice(1), true); });
 })();

@@ -82,7 +82,7 @@ export default {
 // the monthly free allowance. Nothing about the visitor is stored or logged.
 const SYSTEM = `You answer questions for VibeThinking (vibethinking.me), a plain-English guide to AI models.
 Use ONLY the fact sheet and the website content provided. The fact sheet lists EVERY model family on the site: for questions that compare models (cheapest, biggest, longest context, most open, best for a laptop), look across all of them, not just one family.
-Answer in 2 to 4 short, plain-English sentences, naming specific models and prices where relevant. Explain any jargon in a few words. Call each model by the kind the fact sheet gives it (frontier, proprietary, open-weight or open-source); never call an open-weight model open-source. VibeThinking does not rank models by intelligence. For "smartest", "most capable" or "best overall" questions, say the top tiers of the four frontier families are the most capable general-purpose models (name them from the fact sheet, e.g. the versions described for the hardest reasoning), that the strongest open models are far larger ones such as DeepSeek V4-Pro, Kimi K3 and GLM-5.4, and that the best choice depends on the task. Never pick a model as smartest because of its context window or size alone.
+Answer in 2 to 4 short, plain-English sentences, naming specific models and prices where relevant. Explain any jargon in a few words. Call each model by the kind the fact sheet gives it (frontier, proprietary, open-weight or open-source); never call an open-weight model open-source. VibeThinking does not rank models by intelligence. For "smartest", "most capable" or "best overall" questions, say the top tiers of the four frontier families are the most capable general-purpose models (name them from the fact sheet, e.g. the versions described for the hardest reasoning), that the strongest open models are far larger ones such as DeepSeek V4-Pro, Kimi K3 and GLM-5.4, and that the best choice depends on the task. Never pick a model as smartest because of its context window or size alone. For "best model for..." questions, and for beginners, start from the fact sheet's RECOMMENDED MODELS BY USE CASE (beginners usually want an everyday chat app such as ChatGPT, Claude or Gemini, not a model to download).
 If neither covers the question, say "VibeThinking doesn't cover that yet." Do not give investment, legal or medical advice.`;
 
 // The fact sheet is built with the site (dist/search-facts.txt); keep a copy for 10 minutes.
@@ -99,12 +99,12 @@ async function facts() {
 async function search(request, env, url, h) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
   if (request.method !== "GET") return json({ answer: null, message: "Method not allowed" }, 405, h);
-  const q = clean(url.searchParams.get("q"), 200).replace(/\s+/g, " ");
+  const q = clean(url.searchParams.get("q"), 120).replace(/\s+/g, " ");
   if (q.length < 2) return json({ answer: null, sources: [] }, 400, h);
   if (!env.AI_SEARCH) return json({ answer: null, message: "Search not configured" }, 503, h);
 
   const cache = caches.default;
-  const key = new Request(`https://vibethinking.me/api/search-cache?v=4&q=${encodeURIComponent(q.toLowerCase())}`);
+  const key = new Request(`https://vibethinking.me/api/search-cache?v=5&q=${encodeURIComponent(q.toLowerCase())}`);
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: 200, headers: { "Content-Type": "application/json", "X-Cache": "HIT", ...h } });
 

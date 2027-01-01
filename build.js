@@ -5,6 +5,7 @@ const path = require("path");
 const MODELS = require("./data/models.js");
 const COMPANIES = require("./data/companies.js");
 const GLOSSARY = require("./data/glossary.js");
+const USECASES = require("./data/usecases.js");
 
 // ── Data checks: stop with a clear message instead of publishing a broken page.
 // (If a build fails on Cloudflare, the previous version stays live.)
@@ -72,7 +73,7 @@ function contactForm(kind) {
     ? `<label><span>Your name <span class="muted small">(optional)</span></span><input type="text" name="name" autocomplete="name" maxlength="120"></label>
   <label><span>Your offer (USD)</span><input type="text" name="quote" required inputmode="decimal" placeholder="e.g. 10,000" maxlength="40"></label>
   <label><span>Comment</span><textarea name="message" rows="4" maxlength="4000" placeholder="Anything you'd like us to know: timeline, plans for the site, questions…"></textarea></label>`
-    : `<label><span>Subject</span><input type="text" name="subject" required maxlength="150"></label>
+    : `<label><span>Subject</span><input type="text" name="subject" required maxlength="100"></label>
   <label><span>Message</span><textarea name="message" rows="6" required maxlength="4000"></textarea></label>`}
   <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button class="btn primary" type="submit">${offer ? "Send offer" : "Send message"}</button>
@@ -208,13 +209,11 @@ function navMenus() {
     // "Makers" tab: companies and countries together.
     "/companies/": [["/companies/", "By company →"], ["/countries/", "By country →"], ...countries.map((c) => [`/countries/#${slug(c)}`, `${c} (${ctryCount[c]})`])],
     "/guides/": [...GUIDES.map((g) => [`/guides/${g.slug}/`, g.short]), ["/guides/glossary/", "Glossary of AI terms"], ["/guides/", "All guides →"]],
-    "/compare/": [
-      ["/compare/?m=claude,gemini,gpt,grok", "The 4 frontier families"],
-      ["/compare/?m=deepseek,qwen,kimi", "Top Chinese open-weight models"],
-      ["/compare/?m=llama,deepseek,mistral-small", "US vs China vs Europe (open-weight)"],
-      ["/compare/?m=phi,smollm,gpt-oss", "Small models for a laptop"],
-      ["/compare/?m=gpt-oss,olmo", "Open-weight vs open-source"],
-      ["/compare/", "Build your own comparison →"],
+    "/choose/": [
+      ...USECASES.slice(0, 6).map((u) => [`/choose/#${u.slug}`, u.title]),
+      ["/choose/#decide", "All use cases →"],
+      ["/choose/?m=claude,gemini,gpt,grok#compare", "Compare the 4 frontier families"],
+      ["/choose/#compare", "Compare side by side →"],
     ],
     "/share/": [["/share/#share", "Share the site"], ["/share/#credit", "Credit us (copy a line)"], ["/share/#fix", "Report a correction"]],
   };
@@ -242,7 +241,7 @@ function layout({ title, description, pathname, body, jsonld = [], current = "",
   const canonical = SITE.url + pathname;
   const fullTitle = pathname === "/" ? `${SITE.name}: ${SITE.tagline}` : `${title} | ${SITE.name}`;
   // Tabs: [link, label, other pages that also light this tab up]. The logo is the way home.
-  const nav = [["/models/", "Models"], ["/companies/", "Makers", ["/countries/"]], ["/compare/", "Compare"], ["/guides/", "Guides"], ["/share/", "Share & credit"]];
+  const nav = [["/models/", "Models"], ["/companies/", "Makers", ["/countries/"]], ["/choose/", "Use cases", ["/compare/"]], ["/guides/", "Guides"], ["/share/", "Share & credit"]];
   // Link glossary terms in the page body, and ship the definitions it needs
   // (plus every term a badge on the page can point to).
   const linked = terms ? linkTerms(body) : { html: body, used: new Set() };
@@ -281,7 +280,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 <body>
 <header class="site-header"><div class="wrap">
   <a class="logo" href="/">${LOGO_SVG(30)}<b class="wm">Vibe<span>Thinking</span></b></a>
-  <form class="head-search" action="/search/" method="get" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" class="hs-ico"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" placeholder="Search models, terms…" aria-label="Search VibeThinking"></form>
+  <form class="head-search" action="/search/" method="get" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" class="hs-ico"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" maxlength="100" name="q" placeholder="Search models, terms…" aria-label="Search VibeThinking"></form>
   <a class="search-link" href="/search/" aria-label="Search the site"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
   <a class="contact-link" href="/support/"${current === "/support/" ? ' aria-current="page"' : ""} aria-label="Contact"><svg class="ct-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="ct-text">Contact</span></a>
   <button class="sale-tab" type="button" data-open-offer>Buy this site</button>
@@ -306,7 +305,7 @@ ${body}
     <div><a class="logo" href="/">${LOGO_SVG(30)}<b class="wm">Vibe<span>Thinking</span></b></a><p>${SITE.tagline}. Independent, no hype, updated as models ship.</p></div>
     <div><h4>Models</h4>${Object.entries(TYPES).map(([, t]) => `<a href="/${t.slug}/">${t.long}</a>`).join("")}<a href="/models/">All models</a></div>
     <div><h4>Guides</h4>${GUIDES.map((g) => `<a href="/guides/${g.slug}/">${esc(g.short)}</a>`).join("")}</div>
-    <div><h4>Site</h4><a href="/companies/">Companies</a><a href="/countries/">Countries</a><a href="/compare/">Compare models</a><a href="/guides/glossary/">Glossary</a><a href="/share/">Share &amp; credit</a><a href="/how-we-choose-models/">How we choose models</a><a href="/about/">About</a><a href="/support/">Contact</a></div>
+    <div><h4>Site</h4><a href="/companies/">Companies</a><a href="/countries/">Countries</a><a href="/choose/">Use cases &amp; compare</a><a href="/guides/glossary/">Glossary</a><a href="/share/">Share &amp; credit</a><a href="/how-we-choose-models/">How we choose models</a><a href="/about/">About</a><a href="/support/">Contact</a></div>
   </div>
   <div class="acquire"><span><b>Interested in acquiring vibethinking.me?</b> The domain and site are available.</span><button class="btn" type="button" data-open-offer>Make an offer</button></div>
   <p class="small disclaimer" style="margin-top:22px"><b>Disclaimer:</b> ${DISCLAIMER}</p>
@@ -387,7 +386,7 @@ const GUIDES = [
 <li><b>You need privacy, offline use or predictable costs at scale:</b> an open-weight model you host yourself.</li>
 <li><b>You need to audit or reproduce training, or you're doing research:</b> a fully open-source model.</li>
 </ul>
-<p>Still unsure? <a href="/compare/">Compare models side by side</a> or browse the <a href="/models/">full directory</a>.</p>`,
+<p>Still unsure? <a href="/choose/">Pick by use case or compare models side by side</a> or browse the <a href="/models/">full directory</a>.</p>`,
     faq: [
       ["Is an open-weight model the same as open-source?", "No. Open-weight means the trained weights can be downloaded. Open-source, in the strict sense, also requires the training data, code and recipe to be public under an open licence."],
       ["What does 'frontier model' mean?", "On this site, a frontier model is a flagship closed model from one of the four labs leading general-purpose AI: Anthropic (Claude), Google (Gemini), OpenAI (GPT) and xAI (Grok). Laws define it by training compute instead, e.g. above 10^26 operations in California's SB 53."],
@@ -504,7 +503,7 @@ write("index.html", layout({
 </aside>
 </div>
 <section class="block guides-strip"><h2>New to AI models? Start here</h2>
-<form class="start-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Ask anything, e.g. which models can run on a laptop?" aria-label="Ask a question about AI models"><button class="btn primary" type="submit">Ask</button></form>
+<form class="start-search" action="/search/" method="get" role="search"><input type="search" maxlength="100" name="q" placeholder="Ask anything, e.g. which models can run on a laptop?" aria-label="Ask a question about AI models"><button class="btn primary" type="submit">Ask</button></form>
 <ul class="link-row">${GUIDES.map((g) => `<li><a href="/guides/${g.slug}/">${esc(g.short)}</a></li>`).join("")}<li><a href="/guides/glossary/">Glossary of AI terms</a></li></ul>
 </section>
 <p class="home-share">Found this useful? <a href="/share/">Share it or credit us →</a></p>
@@ -526,7 +525,7 @@ write("models/index.html", layout({
 <h1>AI model directory</h1>
 <p class="lede">Search and filter every model we track. Click a column to sort, or a model to read its full profile.</p>
 <div class="toolbar">
-  <input id="q" type="search" placeholder="Search models, developers, licences, use cases…" aria-label="Search models">
+  <input id="q" type="search" maxlength="100" placeholder="Search models, developers, licences, use cases…" aria-label="Search models">
   <div class="seg" role="group" aria-label="Filter by type"><button data-type="all">All</button>${Object.entries(TYPES).map(([k, t]) => `<button data-type="${k}">${t.label}</button>`).join("")}</div>
   ${KINDS_USED.length > 1 ? `<select id="kind" aria-label="Filter by kind"><option value="">All kinds</option>${KINDS_USED.map((k) => `<option value="${k}">${KINDS[k].plural}</option>`).join("")}</select>` : ""}
   <select id="dev" aria-label="Filter by company"><option value="">All companies</option></select>
@@ -617,27 +616,49 @@ ${m.openArtifacts ? `<h2>What's released</h2><p>${m.openArtifacts.map((a) => `<s
 ${shareRow(`${SITE.url}/models/${m.slug}/`, `${m.name}: who makes it, how open it is, and its key specs`)}
 ${citeBox(`${m.name}: specs, licence and openness. VibeThinking, last checked ${fmtDate(m.verified)}. ${SITE.url}/models/${m.slug}/`)}
 <h2>Related models</h2><div class="grid three">${related.map(modelCard).join("")}</div>
-<p style="margin-top:24px"><a class="btn" href="/compare/?m=${m.slug}${related[0] ? "," + related[0].slug : ""}">Compare ${esc(m.name)} with others →</a></p>
+<p style="margin-top:24px"><a class="btn" href="/choose/?m=${m.slug}${related[0] ? "," + related[0].slug : ""}#compare">Compare ${esc(m.name)} with others →</a></p>
 </article>
 <aside class="specs no-terms">${spec.map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join("")}</aside>
 </div></div>`,
   }));
 }
 
-// ── Compare ──
-write("compare/index.html", layout({
-  title: "Compare AI Models Side by Side",
-  description: "Compare up to three AI models side by side: parameters, context window, licence, price, openness and whether you can run them yourself.",
-  pathname: "/compare/",
-  current: "/compare/",
+// ── Choose a model: Decide (use cases) + Compare ──
+for (const u of USECASES) for (const p of [...u.picks, ...(u.open || [])]) {
+  if (!MODELS.find((m) => m.slug === p.m)) { console.error(`\nThe site was NOT built: use case "${u.slug}" picks unknown model "${p.m}" (data/usecases.js).\n`); process.exit(1); }
+}
+const pickLi = (p) => { const m = MODELS.find((x) => x.slug === p.m); return `<li><a href="/models/${m.slug}/">${esc(m.name)}</a>${p.v ? ` <span class="uc-v">${esc(p.v)}</span>` : ""} ${badge(m.type)}<p>${esc(p.why)}</p></li>`; };
+write("choose/index.html", layout({
+  title: "Choose an AI Model: Best Model for Your Use Case",
+  description: "Which AI model should you use? Pick a use case (coding, long documents, cheapest API, running on a laptop and more) to see recommended models, then compare them side by side.",
+  pathname: "/choose/",
+  current: "/choose/",
   scripts: modelsJs,
-  jsonld: [breadcrumbLd([["Home", "/"], ["Compare", "/compare/"]])],
-  body: `<div class="wrap" style="padding-top:24px"><h1>Compare AI models</h1>
-<p class="lede">Pick up to four models. The link updates as you go, so you can share the comparison.</p>
+  jsonld: [breadcrumbLd([["Home", "/"], ["Use cases", "/choose/"]])],
+  body: `<div class="wrap" style="padding-top:24px"><h1>Which model for your use case?</h1>
+<p class="lede">Tell us what you want to do and we'll suggest models, then compare them side by side.</p>
+<section class="block" id="decide"><h2>Decide: what do you want to do?</h2>
+<div class="uc-chips" role="tablist">${USECASES.map((u, i) => `<a role="tab" href="#${u.slug}" data-uc="${u.slug}"${i === 0 ? ' aria-selected="true"' : ""}>${esc(u.title)}</a>`).join("")}</div>
+<div class="uc-list">${USECASES.map((u) => `<article class="card uc" id="${u.slug}" data-uc-panel="${u.slug}">
+<p class="eyebrow">Best models for</p><h3>${esc(u.title)}</h3><p class="muted">${esc(u.ask)}</p>
+<h4>Top picks</h4><ol class="uc-picks">${u.picks.map(pickLi).join("")}</ol>
+${u.open ? `<h4>Free to download</h4><ul class="uc-picks">${u.open.map(pickLi).join("")}</ul>` : ""}
+${u.note ? `<p class="small muted">${esc(u.note)}</p>` : ""}
+<p><a class="btn" href="/choose/?m=${[...new Set([...u.picks, ...(u.open || [])].map((p) => p.m))].slice(0, 4).join(",")}#compare">Compare these side by side →</a></p>
+</article>`).join("")}</div>
+<form class="start-search uc-ask" action="/search/" method="get" role="search"><input type="search" maxlength="100" name="uc" placeholder="Something else? Describe your use case, e.g. summarising legal contracts" aria-label="Describe your use case"><button class="btn primary" type="submit">Ask</button></form>
+<p class="small muted">Picks follow each model's stated strengths and the facts on its page (price, size, context, licence). VibeThinking doesn't run its own benchmark tests: try two or three on your own task before committing.</p>
+</section>
+<section class="block" id="compare"><h2>Compare side by side</h2>
+<p class="muted">Pick up to four models. The link updates as you go, so you can share the comparison.</p>
 <div class="compare-pickers"><select aria-label="Model 1"></select><select aria-label="Model 2"></select><select aria-label="Model 3"></select><select aria-label="Model 4"></select></div>
 <div id="compare-out"></div>
-${shareRow(`${SITE.url}/compare/`, "Side-by-side AI model comparison")}</div>`,
+${shareRow(`${SITE.url}/choose/`, "Choose an AI model, or compare them side by side")}</section></div>`,
 }));
+// Old /compare/ address: send visitors (and any ?m= comparison) to the new page.
+fs.mkdirSync(path.join(OUT, "compare"), { recursive: true });
+fs.writeFileSync(path.join(OUT, "compare", "index.html"), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Choose a model | VibeThinking</title><link rel="canonical" href="${SITE.url}/choose/"><meta name="robots" content="noindex"><script>location.replace("/choose/" + location.search + "#compare")</script><meta http-equiv="refresh" content="0; url=/choose/#compare"></head><body><p><a href="/choose/#compare">Compare AI models</a></p></body></html>`);
+
 
 // ── Companies ──
 const companyList = Object.entries(COMPANIES)
@@ -723,7 +744,8 @@ const SEARCH_DATA = {
     ...GLOSSARY.map((g) => ({ u: `/guides/glossary/#${g.id}`, t: g.term, k: "Glossary", s: "", x: `${(g.match || []).join(" ")} ${g.short}` })),
     ...Object.values(TYPES).map((t) => ({ u: `/${t.slug}/`, t: t.long, k: "Category", s: "", x: t.blurb })),
     { u: "/countries/", t: "AI models by country", k: "Page", s: "", x: "country countries nation united states china france india uk" },
-    { u: "/compare/", t: "Compare models side by side", k: "Page", s: "", x: "compare versus vs side by side" },
+    { u: "/choose/", t: "Choose a model: best model for your use case", k: "Page", s: "", x: "choose best model for use case coding laptop cheapest compare versus vs side by side" },
+    ...USECASES.map((u) => ({ u: `/choose/#${u.slug}`, t: `Best models: ${u.title}`, k: "Use case", s: u.ask, x: [...u.picks, ...(u.open || [])].map((p) => p.m + " " + p.v).join(" ") })),
     { u: "/how-we-choose-models/", t: "How we choose models", k: "Page", s: "", x: "inclusion rules criteria which models" },
   ],
 };
@@ -736,7 +758,7 @@ write("search/index.html", layout({
   scripts: `window.SEARCH_DATA=${JSON.stringify(SEARCH_DATA)};`,
   body: `<div class="wrap search-page" style="padding-top:24px">
 <h1>Search</h1>
-<form id="search-form" class="hero-search big" role="search"><input id="q" type="search" name="q" autocomplete="off" placeholder="Try: cheapest frontier model, open-source models from France, what is a token?" aria-label="Search VibeThinking"><button class="btn primary" type="submit">Ask</button></form>
+<form id="search-form" class="hero-search big" role="search"><input id="q" type="search" maxlength="100" name="q" autocomplete="off" placeholder="Try: cheapest frontier model, open-source models from France, what is a token?" aria-label="Search VibeThinking"><button class="btn primary" type="submit">Ask</button></form>
 <p class="muted small">Matches show as you type. Press <b>Ask</b> for a plain-English answer.</p>
 <div id="ai-answer" class="ai-answer" hidden></div>
 <div id="instant"></div>
@@ -938,7 +960,7 @@ const llms = [
   ``,
   `## Key pages`,
   `- [All models](${SITE.url}/models/): searchable directory of every model we track`,
-  `- [Compare models](${SITE.url}/compare/): side-by-side specs`,
+  `- [Choose a model](${SITE.url}/choose/): best models for common use cases, and side-by-side comparison`,
   `- [Companies](${SITE.url}/companies/): who makes each model`,
   `- [Countries](${SITE.url}/countries/): models by country of origin`,
   `- [Glossary](${SITE.url}/guides/glossary/): plain-English definitions of AI terms`,
@@ -964,14 +986,16 @@ fs.writeFileSync(path.join(OUT, "llms.txt"), llms);
 
 // ── search-facts.txt: one compact line per family, read by the site search (worker/)
 // so questions that compare models ("cheapest", "longest context") see every model.
-const facts = [`VibeThinking fact sheet (data last reviewed ${SITE.updated}). Prices are per million input / output tokens through the maker's API; open-weight and open-source models are free to download and run on your own hardware.`,
+const facts = [`VibeThinking fact sheet (data last reviewed ${SITE.updated}). VibeThinking covers exactly ${MODELS.length} model families from ${new Set(MODELS.map((m) => m.company)).size} companies (the list is deliberately short: only models in real use). Prices are per million input / output tokens through the maker's API; open-weight and open-source models are free to download and run on your own hardware.`,
   ...MODELS.map((m) => [
     `${m.name} (${TYPES[m.type].long.replace(/ models$/, "")}, by ${m.developer || m.company}) ${SITE.url}/models/${m.slug}/`,
     m.pricing ? `Price: ${m.pricing}` : "Price: free to download (you pay for your own hardware or a hosting provider)",
     `Context: ${m.context}`, `Licence: ${m.license}`, m.params ? `Size: ${m.params}` : "",
     (m.tiers || []).length ? `Versions: ${m.tiers.map((t) => `${t.name} (${t.for}${t.detail ? "; " + t.detail : ""})`).join("; ")}` : "",
     m.bestFor ? `Best for: ${[].concat(m.bestFor).join(", ")}` : "",
-  ].filter(Boolean).join(" | "))].join("\n");
+  ].filter(Boolean).join(" | ")),
+  "RECOMMENDED MODELS BY USE CASE (from the Choose a model page, " + SITE.url + "/choose/; use these for 'best model for...' and beginner questions):",
+  ...USECASES.map((u) => `${u.title} (${u.ask}) ${SITE.url}/choose/#${u.slug} | Top picks: ${u.picks.map((p) => `${MODELS.find((m) => m.slug === p.m).name} ${p.v} (${p.why})`).join("; ")}${u.open ? ` | Free to download: ${u.open.map((p) => `${MODELS.find((m) => m.slug === p.m).name} ${p.v} (${p.why})`).join("; ")}` : ""}${u.note ? ` | Note: ${u.note}` : ""}`)].join("\n");
 fs.writeFileSync(path.join(OUT, "search-facts.txt"), facts + "\n");
 
 console.log(`Built ${pages.length} pages + sitemap.xml + robots.txt + llms.txt → dist/`);
