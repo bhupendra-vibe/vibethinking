@@ -189,7 +189,7 @@ const byReleased = [...MODELS].sort((a, b) => (b.released || "9999").localeCompa
 
 // Cache-busting: a short fingerprint of each asset goes in its URL, so when
 // the CSS or JS changes, browsers fetch the new file instead of a cached one.
-const ASSET_V = Object.fromEntries(["style.css", "app.js", "og.png"].map((f) => [f,
+const ASSET_V = Object.fromEntries(["style.css", "app.js", "og.png", "favicon.ico"].map((f) => [f,
   require("crypto").createHash("sha1").update(fs.readFileSync(path.join(__dirname, "assets", f))).digest("hex").slice(0, 10)]));
 
 // Drop-down menus for the top tabs (desktop hover / keyboard focus).
@@ -271,7 +271,9 @@ function layout({ title, description, pathname, body, jsonld = [], current = "",
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${SITE.url}/og.png?v=${ASSET_V["og.png"]}">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=${ASSET_V["favicon.ico"]}" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=${ASSET_V["favicon.ico"]}" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=${ASSET_V["favicon.ico"]}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V["style.css"]}">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
@@ -464,7 +466,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, "assets"), { recursive: true });
 for (const f of ["style.css", "app.js"]) fs.copyFileSync(path.join(__dirname, "assets", f), path.join(OUT, "assets", f));
 fs.writeFileSync(path.join(OUT, "favicon.svg"), LOGO_SVG());
-for (const f of ["og.png", "apple-touch-icon.png"]) fs.copyFileSync(path.join(__dirname, "assets", f), path.join(OUT, f));
+for (const f of ["og.png", "apple-touch-icon.png", "favicon.ico", "favicon-32.png", "icon-192.png"]) fs.copyFileSync(path.join(__dirname, "assets", f), path.join(OUT, f));
 const modelsJs = `window.MODELS=${JSON.stringify(MODELS)};`;
 const KINDS_USED = Object.keys(KINDS).filter((k) => MODELS.some((m) => m.kind === k));
 
