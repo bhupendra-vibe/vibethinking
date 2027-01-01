@@ -365,3 +365,27 @@ html { overflow-x: clip; }
 .link-row { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .link-row a { display: inline-block; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-size: 15px; }
 .link-row a:hover { border-color: var(--accent); text-decoration: none; }
+/* Top row: quiet Contact link beside For sale */
+.contact-link { color: #c5cbe0; font-size: 14px; font-weight: 600; padding: 6px 4px; white-space: nowrap; }
+.contact-link:hover { color: var(--text); text-decoration: none; }
+.contact-link[aria-current="page"] { color: var(--accent); }
+@media (max-width: 400px) { .contact-link { font-size: 13px; padding: 6px 0; } .site-header .wrap { column-gap: 8px; } }
+/* Five tabs fit one line on phones: spread them out */
+@media (max-width: 640px) { .site-header .nav { justify-content: space-between; } }
+/* Phones: keep logo, search, Contact and For sale on one row, and all five tabs on the next */
+@media (max-width: 640px) {
+  .site-header .wrap { padding-left: 16px; padding-right: 16px; column-gap: 8px; }
+  .site-header .logo { font-size: 18px; gap: 7px; }
+  .site-header .logo svg { width: 26px; height: 26px; }
+  .site-header .sale-tab { padding: 6px 10px; font-size: 12.5px; }
+  .site-header .nav { margin: 0 -16px; width: calc(100% + 32px); padding-left: 10px; padding-right: 10px; gap: 0; }
+  .site-header .nav > a, .site-header .nav-item > a { padding: 6px 6px; font-size: 14px; }
+}
+@media (max-width: 400px) {
+  .site-header .wrap { column-gap: 6px; padding-left: 14px; padding-right: 14px; }
+  .site-header .logo { font-size: 16.5px; gap: 6px; }
+  .site-header .logo svg { width: 24px; height: 24px; }
+  .site-header .search-link { width: 32px; height: 32px; }
+  .site-header .sale-tab { padding: 6px 9px; }
+  .site-header .nav { margin: 0 -14px; width: calc(100% + 28px); padding-left: 6px; padding-right: 6px; }
+}

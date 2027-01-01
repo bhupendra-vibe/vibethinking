@@ -196,17 +196,15 @@ let NAV_MENUS = null;
 function navMenus() {
   if (NAV_MENUS) return NAV_MENUS;
   const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const coCount = {}, ctryCount = {};
+  const ctryCount = {};
   for (const m of MODELS) {
-    coCount[m.company] = (coCount[m.company] || 0) + 1;
     for (const c of m.country.split(" / ")) ctryCount[c] = (ctryCount[c] || 0) + 1;
   }
-  const topCos = Object.keys(coCount).sort((a, b) => coCount[b] - coCount[a] || COMPANIES[a].name.localeCompare(COMPANIES[b].name)).slice(0, 8);
   const countries = Object.keys(ctryCount).sort((a, b) => ctryCount[b] - ctryCount[a] || a.localeCompare(b));
   NAV_MENUS = {
     "/models/": [...Object.values(TYPES).map((t) => [`/${t.slug}/`, t.long]), ["/models/", "All models →"]],
-    "/companies/": [...topCos.map((id) => [`/companies/${id}/`, COMPANIES[id].name]), ["/companies/", "All companies →"]],
-    "/countries/": [...countries.map((c) => [`/countries/#${slug(c)}`, `${c} (${ctryCount[c]})`]), ["/countries/", "All countries →"]],
+    // "Makers" tab: companies and countries together.
+    "/companies/": [["/companies/", "By company →"], ["/countries/", "By country →"], ...countries.map((c) => [`/countries/#${slug(c)}`, `${c} (${ctryCount[c]})`])],
     "/guides/": [...GUIDES.map((g) => [`/guides/${g.slug}/`, g.short]), ["/guides/glossary/", "Glossary of AI terms"], ["/guides/", "All guides →"]],
     "/compare/": [
       ["/compare/?m=claude,gemini-4,gpt-6,grok-4", "The 4 frontier families"],
@@ -217,7 +215,6 @@ function navMenus() {
       ["/compare/", "Build your own comparison →"],
     ],
     "/share/": [["/share/#share", "Share the site"], ["/share/#credit", "Credit us (copy a line)"], ["/share/#fix", "Report a correction"]],
-    "/support/": [["/support/", "Contact us"], ["/how-we-choose-models/", "How we choose models"], ["/about/", "About"]],
   };
   return NAV_MENUS;
 }
@@ -242,7 +239,8 @@ function citeBox(text) {
 function layout({ title, description, pathname, body, jsonld = [], current = "", scripts = "", terms = true }) {
   const canonical = SITE.url + pathname;
   const fullTitle = pathname === "/" ? `${SITE.name}: ${SITE.tagline}` : `${title} | ${SITE.name}`;
-  const nav = [["/", "Home"], ["/models/", "Models"], ["/companies/", "Companies"], ["/countries/", "Countries"], ["/compare/", "Compare"], ["/guides/", "Guides"], ["/share/", "Share & credit"], ["/support/", "Support"]];
+  // Tabs: [link, label, other pages that also light this tab up]. The logo is the way home.
+  const nav = [["/models/", "Models"], ["/companies/", "Makers", ["/countries/"]], ["/compare/", "Compare"], ["/guides/", "Guides"], ["/share/", "Share & credit"]];
   // Link glossary terms in the page body, and ship the definitions it needs
   // (plus every term a badge on the page can point to).
   const linked = terms ? linkTerms(body) : { html: body, used: new Set() };
@@ -281,9 +279,10 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
   <a class="logo" href="/">${LOGO_SVG(30)}<b class="wm">Vibe<span>Thinking</span></b></a>
   <form class="head-search" action="/search/" method="get" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" class="hs-ico"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" placeholder="Search models, terms…" aria-label="Search VibeThinking"></form>
   <a class="search-link" href="/search/" aria-label="Search the site"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
+  <a class="contact-link" href="/support/"${current === "/support/" ? ' aria-current="page"' : ""}>Contact</a>
   <button class="sale-tab" type="button" data-open-offer>For sale</button>
-  <nav class="nav" id="site-nav" aria-label="Main">${nav.map(([h, l]) => {
-    const link = `<a href="${h}"${current === h ? ' aria-current="page"' : ""}>${l}</a>`;
+  <nav class="nav" id="site-nav" aria-label="Main">${nav.map(([h, l, also = []]) => {
+    const link = `<a href="${h}"${current === h || also.includes(current) ? ' aria-current="page"' : ""}>${l}</a>`;
     const items = navMenus()[h];
     return items ? `<div class="nav-item">${link}<div class="nav-menu">${items.map(([u, t]) => `<a href="${u}">${esc(t)}</a>`).join("")}</div></div>` : link;
   }).join("")}</nav>
@@ -303,7 +302,7 @@ ${body}
     <div><a class="logo" href="/">${LOGO_SVG(30)}<b class="wm">Vibe<span>Thinking</span></b></a><p>${SITE.tagline}. Independent, no hype, updated as models ship.</p></div>
     <div><h4>Models</h4>${Object.entries(TYPES).map(([, t]) => `<a href="/${t.slug}/">${t.long}</a>`).join("")}<a href="/models/">All models</a></div>
     <div><h4>Guides</h4>${GUIDES.map((g) => `<a href="/guides/${g.slug}/">${esc(g.short)}</a>`).join("")}</div>
-    <div><h4>Site</h4><a href="/companies/">Companies</a><a href="/countries/">Countries</a><a href="/compare/">Compare models</a><a href="/guides/glossary/">Glossary</a><a href="/share/">Share &amp; credit</a><a href="/how-we-choose-models/">How we choose models</a><a href="/about/">About</a><a href="/support/">Support</a></div>
+    <div><h4>Site</h4><a href="/companies/">Companies</a><a href="/countries/">Countries</a><a href="/compare/">Compare models</a><a href="/guides/glossary/">Glossary</a><a href="/share/">Share &amp; credit</a><a href="/how-we-choose-models/">How we choose models</a><a href="/about/">About</a><a href="/support/">Contact</a></div>
   </div>
   <div class="acquire"><span><b>Interested in acquiring vibethinking.me?</b> The domain and site are available.</span><button class="btn" type="button" data-open-offer>Make an offer</button></div>
   <p class="small disclaimer" style="margin-top:22px"><b>Disclaimer:</b> ${DISCLAIMER}</p>
