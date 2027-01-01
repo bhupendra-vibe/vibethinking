@@ -304,14 +304,31 @@
   }
   function ask(q) {
     ai.hidden = false;
-    ai.innerHTML = '<p class="muted">Thinking…</p>';
+    ai.innerHTML = '<p class="ai-q">You asked: <b>' + e(q) + '</b></p><p class="muted">Thinking…</p>';
+    var hs = document.querySelector(".head-search input"); if (hs) hs.value = q;
     fetch("/api/search?q=" + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.answer) throw 0;
-      var src = (d.sources || []).map(function (s) { var p = s.url.replace(/^https?:\/\/(www\.)?vibethinking\.me/, "") || "/"; return '<a href="' + e(p) + '">' + e(p) + "</a>"; }).join(" · ");
-      ai.innerHTML = '<div class="ai-label">Answer</div><p>' + e(d.answer).replace(/\n+/g, "</p><p>") + "</p>" + (src ? '<p class="ai-src">Sources: ' + src + "</p>" : "") +
+      // Link each model family the answer names (first mention) to its page,
+      // e.g. "SmolLM3" or "GPT-6 Luna" → that family's page.
+      var html = e(d.answer), linked = [];
+      D.models.slice().sort(function (a, b) { return b.t.length - a.t.length; }).forEach(function (m) {
+        var re = new RegExp("(^|[^\\w>/-])(" + m.t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?:[\\w.-]*\\w)?)(?![^<]*</a>)", "i");
+        if (re.test(html)) { html = html.replace(re, function (_, pre, name) { return pre + '<a href="' + m.u + '">' + name + "</a>"; }); linked.push(m); }
+      });
+      linked.sort(function (a, b) { return html.indexOf('href="' + a.u + '"') - html.indexOf('href="' + b.u + '"'); });
+      // Read-more buttons: the models named, then the pages the answer drew on.
+      var seen = {}, more = [];
+      linked.forEach(function (m) { if (!seen[m.u]) { seen[m.u] = 1; more.push([m.u, m.t]); } });
+      (d.sources || []).forEach(function (s) {
+        var p = s.url.replace(/^https?:\/\/(www\.)?vibethinking\.me/, "") || "/";
+        var it = ALL.filter(function (x) { return x.u === p; })[0];
+        if (!seen[p] && more.length < 6) { seen[p] = 1; more.push([p, it ? it.t : (p === "/" ? "Home" : p)]); }
+      });
+      ai.innerHTML = '<div class="ai-label">Answer</div><p class="ai-q">You asked: <b>' + e(q) + '</b></p><p>' + html.replace(/\n+/g, "</p><p>") + "</p>" +
+        (more.length ? '<div class="ai-more"><span>Read more:</span>' + more.map(function (x) { return '<a href="' + e(x[0]) + '">' + e(x[1]) + " →</a>"; }).join("") + "</div>" : "") +
         '<p class="ai-foot">Powered by Cloudflare AI Search. AI answers can be wrong: check the linked pages.</p>';
     }).catch(function () {
-      ai.innerHTML = '<p class="muted">The AI answer isn\'t available right now. The matches below come straight from the site.</p>';
+      ai.innerHTML = '<p class="ai-q">You asked: <b>' + e(q) + '</b></p><p class="muted">The AI answer isn\'t available right now. The matches below come straight from the site.</p>';
     });
   }
   var t;

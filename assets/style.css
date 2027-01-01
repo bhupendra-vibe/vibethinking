@@ -478,3 +478,11 @@ html { overflow-x: clip; }
   .site-header .wrap { padding-top: 12px; }
   .site-header .nav { margin-top: 10px; }
 }
+/* Search answer: model names link to their pages; read-more buttons */
+.ai-answer p a { font-weight: 600; }
+.ai-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.ai-more span { font-size: 14px; color: var(--muted); }
+.ai-more a { font-size: 14px; font-weight: 600; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); text-decoration: none; }
+.ai-more a:hover { border-color: var(--accent); }
+.ai-answer .ai-q { margin: 6px 0 4px; font-size: 15px; color: var(--muted); }
+.ai-answer .ai-q b { color: var(--text); }
