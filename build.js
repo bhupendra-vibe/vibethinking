@@ -188,7 +188,7 @@ const byReleased = [...MODELS].sort((a, b) => (b.released || "9999").localeCompa
 
 // Cache-busting: a short fingerprint of each asset goes in its URL, so when
 // the CSS or JS changes, browsers fetch the new file instead of a cached one.
-const ASSET_V = Object.fromEntries(["style.css", "app.js"].map((f) => [f,
+const ASSET_V = Object.fromEntries(["style.css", "app.js", "og.png"].map((f) => [f,
   require("crypto").createHash("sha1").update(fs.readFileSync(path.join(__dirname, "assets", f))).digest("hex").slice(0, 10)]));
 
 // Drop-down menus for the top tabs (desktop hover / keyboard focus).
@@ -263,12 +263,12 @@ function layout({ title, description, pathname, body, jsonld = [], current = "",
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${SITE.url}/og.png">
+<meta property="og:image" content="${SITE.url}/og.png?v=${ASSET_V["og.png"]}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="VibeThinking: every major AI model, explained in plain English">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="${SITE.url}/og.png">
+<meta name="twitter:image" content="${SITE.url}/og.png?v=${ASSET_V["og.png"]}">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
