@@ -269,7 +269,12 @@ a.card.type-card, a.card.company-card { display: flex; flex-direction: column; }
 .type-card > p:last-child, .company-card > p:last-child { margin-top: auto !important; padding-top: 14px; }
 
 /* Phones: hero buttons share one width */
-@media (max-width: 640px) { .hero .cta { display: grid; grid-template-columns: 1fr; gap: 10px; } .hero .cta .btn { text-align: center; margin: 0; } }
+/* Phones: one normal-size button plus a plain link, so the pair never reads as a cookie banner */
+@media (max-width: 640px) {
+  .hero .cta { align-items: center; gap: 8px 18px; margin-top: 22px; }
+  .hero .cta .btn:not(.primary) { background: none; border: 0; padding: 11px 0; color: var(--accent); font-weight: 600; }
+  .hero .cta .btn:not(.primary)::after { content: " \2192"; }
+}
 
 /* Phones: even tighter top spacing */
 @media (max-width: 640px) { .hero { padding: 24px 0 36px; } }
