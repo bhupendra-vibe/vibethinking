@@ -389,3 +389,22 @@ html { overflow-x: clip; }
   .site-header .sale-tab { padding: 6px 9px; }
   .site-header .nav { margin: 0 -14px; width: calc(100% + 28px); padding-left: 6px; padding-right: 6px; }
 }
+/* Top row, take two: search belongs with the logo; Contact and For sale are real buttons */
+.site-header .sale-tab, .site-header .contact-link { display: inline-flex; align-items: center; height: 34px; border-radius: 8px; font-size: 13.5px; font-weight: 700; padding: 0 14px !important; }
+.site-header .sale-tab::before { content: none; }
+.site-header .sale-tab { box-shadow: 0 2px 8px rgba(255,122,89,.25); transition: transform .15s, box-shadow .15s, filter .15s; }
+.site-header .sale-tab:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(255,122,89,.4); filter: brightness(1.06); }
+.site-header .contact-link { border: 1px solid #2f3750; color: #d5daea; }
+.site-header .contact-link:hover { border-color: var(--accent); color: var(--text); }
+.site-header .contact-link[aria-current="page"] { border-color: var(--accent); color: var(--accent); }
+@media (min-width: 641px) {
+  .site-header .logo { margin-right: 18px; }
+  .site-header .head-search { margin-right: auto; }
+}
+@media (max-width: 900px) { .sale-more { display: none; } }
+@media (max-width: 640px) {
+  .site-header .sale-tab, .site-header .contact-link { height: 32px; font-size: 12.5px; padding: 0 10px !important; }
+}
+@media (max-width: 400px) {
+  .site-header .sale-tab, .site-header .contact-link { padding: 0 8px !important; }
+}

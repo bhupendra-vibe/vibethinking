@@ -280,7 +280,7 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
   <form class="head-search" action="/search/" method="get" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" class="hs-ico"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" placeholder="Search models, terms…" aria-label="Search VibeThinking"></form>
   <a class="search-link" href="/search/" aria-label="Search the site"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
   <a class="contact-link" href="/support/"${current === "/support/" ? ' aria-current="page"' : ""}>Contact</a>
-  <button class="sale-tab" type="button" data-open-offer>For sale</button>
+  <button class="sale-tab" type="button" data-open-offer>For sale<span class="sale-more">: make an offer</span></button>
   <nav class="nav" id="site-nav" aria-label="Main">${nav.map(([h, l, also = []]) => {
     const link = `<a href="${h}"${current === h || also.includes(current) ? ' aria-current="page"' : ""}>${l}</a>`;
     const items = navMenus()[h];
