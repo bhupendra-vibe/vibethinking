@@ -468,6 +468,8 @@ const modelsJs = `window.MODELS=${JSON.stringify(MODELS)};`;
 const KINDS_USED = Object.keys(KINDS).filter((k) => MODELS.some((m) => m.kind === k));
 
 // ── Home ──
+// Best-known picks shown on the home page for kinds with more than 4 models.
+const HOME_PICKS = { "open-weight": ["llama-4", "deepseek-r1", "qwen3-235b-a22b", "gpt-oss"] };
 const count = (t) => MODELS.filter((m) => m.type === t).length;
 write("index.html", layout({
   title: SITE.name,
@@ -484,11 +486,18 @@ write("index.html", layout({
 </div></section>
 <div class="wrap">
 <section class="block"><h2>Four kinds of AI model</h2>
-<div class="grid four">${Object.entries(TYPES).map(([k, t]) => `<a class="card type-card" data-type="${k}" href="/${t.slug}/">${badge(k)}<h3>${t.long}</h3><p>${t.blurb}</p><ul>${t.points.map((p) => `<li>${p}</li>`).join("")}</ul><p style="margin-top:14px;color:var(--accent)">${count(k)} models →</p></a>`).join("")}</div>
+<div class="grid four">${Object.entries(TYPES).map(([k, t]) => {
+  const all = MODELS.filter((m) => m.type === k).sort((x, y) => x.name.localeCompare(y.name));
+  // Kinds with 4 or fewer models list every one; bigger kinds list the best-known picks.
+  const shown = all.length <= 4 ? all : HOME_PICKS[k].map((s) => all.find((m) => m.slug === s)).filter(Boolean);
+  return `<div class="card type-card" data-type="${k}">${badge(k)}<h3><a href="/${t.slug}/">${t.long}</a></h3><p>${t.blurb}</p>
+<ul class="pick-list">${shown.map((m) => `<li><a href="/models/${m.slug}/">${esc(m.name)}</a> <span>${esc(m.developer)} ${countryTag(m)}</span></li>`).join("")}</ul>
+<p class="see-all"><a href="/${t.slug}/">${all.length <= 4 ? `See all ${all.length} compared` : `See all ${all.length}`} →</a></p></div>`;
+}).join("")}</div>
 </section>
-${Object.entries(TYPES).map(([k, t]) => `<section class="block"><div class="section-head"><h2>${t.long}</h2><a href="/${t.slug}/">See all ${t.label.toLowerCase()} →</a></div>
-<div class="grid three">${byReleased.filter((m) => m.type === k).slice(0, 3).map(modelCard).join("")}</div></section>`).join("")}
-<section class="block"><h2>Guides</h2><div class="grid three">${GUIDES.map((g) => `<a class="card" href="/guides/${g.slug}/"><span class="eyebrow">Guide</span><h3>${esc(g.short)}</h3><p>${esc(g.description)}</p></a>`).join("")}</div></section>
+<section class="block guides-strip"><h2>New to AI models? Start here</h2>
+<ul class="link-row">${GUIDES.map((g) => `<li><a href="/guides/${g.slug}/">${esc(g.short)}</a></li>`).join("")}<li><a href="/guides/glossary/">Glossary of AI terms</a></li></ul>
+</section>
 <p class="home-share">Found this useful? <a href="/share/">Share it or credit us →</a></p>
 </div>`,
 }));

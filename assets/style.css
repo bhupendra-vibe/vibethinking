@@ -354,3 +354,14 @@ html { overflow-x: clip; }
 .hero + .wrap > section.block:first-child { padding-top: 28px; }
 .hero + .wrap > section.block:first-child > h2 { margin-top: 0; }
 @media (max-width: 640px) { .hero + .wrap > section.block:first-child { padding-top: 22px; } }
+
+/* Home: kind cards carry their own model lists */
+.type-card h3 a { color: var(--text); }
+.pick-list { list-style: none; padding: 0 !important; margin: 14px 0 0 !important; border-top: 1px solid var(--line); }
+.pick-list li { padding: 9px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pick-list li a { font-weight: 600; }
+.pick-list li span { color: var(--muted); font-size: 14px; }
+.type-card .see-all { margin-top: auto; padding-top: 14px; }
+.link-row { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.link-row a { display: inline-block; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-size: 15px; }
+.link-row a:hover { border-color: var(--accent); text-decoration: none; }
