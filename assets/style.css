@@ -408,3 +408,13 @@ html { overflow-x: clip; }
 @media (max-width: 400px) {
   .site-header .sale-tab, .site-header .contact-link { padding: 0 8px !important; }
 }
+/* "Buy this site": lighter, softer colour */
+.site-header .sale-tab { background: linear-gradient(135deg, #ffe2b8, #ffc9a3); color: #3b2208; box-shadow: 0 2px 8px rgba(255,190,140,.18); animation: none; }
+.site-header .sale-tab:hover { box-shadow: 0 4px 14px rgba(255,190,140,.32); filter: brightness(1.03); }
+/* Contact: text on most screens, envelope icon on very small phones */
+.contact-link .ct-ico { display: none; }
+@media (max-width: 400px) {
+  .site-header .contact-link { width: 32px; padding: 0 !important; justify-content: center; border-radius: 999px; }
+  .contact-link .ct-ico { display: block; }
+  .contact-link .ct-text { display: none; }
+}

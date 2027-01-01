@@ -279,8 +279,8 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
   <a class="logo" href="/">${LOGO_SVG(30)}<b class="wm">Vibe<span>Thinking</span></b></a>
   <form class="head-search" action="/search/" method="get" role="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" class="hs-ico"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" placeholder="Search models, terms…" aria-label="Search VibeThinking"></form>
   <a class="search-link" href="/search/" aria-label="Search the site"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
-  <a class="contact-link" href="/support/"${current === "/support/" ? ' aria-current="page"' : ""}>Contact</a>
-  <button class="sale-tab" type="button" data-open-offer>For sale<span class="sale-more">: make an offer</span></button>
+  <a class="contact-link" href="/support/"${current === "/support/" ? ' aria-current="page"' : ""} aria-label="Contact"><svg class="ct-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="ct-text">Contact</span></a>
+  <button class="sale-tab" type="button" data-open-offer>Buy this site</button>
   <nav class="nav" id="site-nav" aria-label="Main">${nav.map(([h, l, also = []]) => {
     const link = `<a href="${h}"${current === h || also.includes(current) ? ' aria-current="page"' : ""}>${l}</a>`;
     const items = navMenus()[h];
