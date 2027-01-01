@@ -57,7 +57,8 @@ const SITE = {
   tagline: "The plain-English guide to AI models",
   description:
     "Compare frontier, proprietary, open-weight and open-source AI models in plain English: who makes them, where, specs, licences, context windows, prices and which one to use.",
-  updated: "2026-12-20",
+  // The latest "verified" date across all models: changes on its own when any model is re-checked.
+  updated: MODELS.map((m) => m.verified || "").sort().pop() || "2026-12-20",
   // Forms post to /api/contact, handled by the Cloudflare Worker in worker/.
   // Never put an email address in this repo.
 };
