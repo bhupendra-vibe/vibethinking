@@ -646,7 +646,8 @@ ${u.open ? `<h4>Free to download</h4><ul class="uc-picks">${u.open.map(pickLi).j
 ${u.note ? `<p class="small muted">${esc(u.note)}</p>` : ""}
 <p><a class="btn" href="/choose/?m=${[...new Set([...u.picks, ...(u.open || [])].map((p) => p.m))].slice(0, 4).join(",")}#compare">Compare these side by side →</a></p>
 </article>`).join("")}</div>
-<form class="start-search uc-ask" action="/search/" method="get" role="search"><input type="search" maxlength="100" name="uc" placeholder="Something else? Describe your use case, e.g. summarising legal contracts" aria-label="Describe your use case"><button class="btn primary" type="submit">Ask</button></form>
+<p class="uc-ask-h">Something else? Describe your use case:</p>
+<form class="start-search uc-ask" action="/search/" method="get" role="search"><label class="uc-prefix"><span>Best AI model for</span><input type="search" maxlength="100" name="uc" placeholder="e.g. legal analysis" aria-label="Best AI model for (describe your use case)"></label><button class="btn primary" type="submit">Ask</button></form>
 <p class="small muted">Picks follow each model's stated strengths and the facts on its page (price, size, context, licence). VibeThinking doesn't run its own benchmark tests: try two or three on your own task before committing.</p>
 </section>
 <section class="block" id="compare"><h2>Compare side by side</h2>

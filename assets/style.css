@@ -513,3 +513,11 @@ html { overflow-x: clip; }
   .uc-chips::-webkit-scrollbar { display: none; }
   .uc-chips a { flex: 0 0 auto; }
 }
+/* Use-case box: fixed "Best AI model for" in front of the input */
+.uc-ask-h { margin: 22px 0 6px; font-weight: 600; }
+.uc-ask { margin-top: 0; }
+.uc-prefix { flex: 1; min-width: 0; display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding-left: 14px; }
+.uc-prefix:focus-within { border-color: var(--accent); }
+.uc-prefix span { color: var(--muted); font-size: 15px; white-space: nowrap; }
+.uc-prefix input { border: 0 !important; background: transparent; padding-left: 6px !important; outline: none; }
+@media (max-width: 400px) { .uc-prefix span { font-size: 14px; } }

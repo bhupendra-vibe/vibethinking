@@ -118,6 +118,9 @@
   var dlg = document.getElementById("offer-dialog");
   function openOffer() {
     if (!dlg) return;
+    // Anonymous interest counter: an empty request, nothing about the visitor is sent or stored.
+    // The count shows in Cloudflare's analytics as requests to /api/interest.
+    try { if (navigator.sendBeacon) navigator.sendBeacon("/api/interest"); } catch (e) {}
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
     var f = dlg.querySelector("input[name=email]"); if (f) f.focus();
   }

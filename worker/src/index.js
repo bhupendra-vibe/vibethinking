@@ -28,6 +28,8 @@ export default {
     const h = cors(origin);
 
     if (url.pathname === "/api/search") return search(request, env, url, h);
+    // "Buy this site" opened: counted only as a request in Cloudflare analytics. No body, no IP, no cookie kept.
+    if (url.pathname === "/api/interest") return new Response(null, { status: request.method === "POST" ? 204 : 405, headers: { "cache-control": "no-store" } });
     if (url.pathname !== "/api/contact") return json({ success: false, message: "Not found" }, 404, h);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     if (request.method !== "POST") return json({ success: false, message: "Method not allowed" }, 405, h);
@@ -90,7 +92,7 @@ let FACTS = { text: "", at: 0 };
 async function facts() {
   if (FACTS.text && Date.now() - FACTS.at < 600000) return FACTS.text;
   try {
-    const r = await fetch("https://vibethinking.me/search-facts.txt", { cf: { cacheTtl: 600, cacheEverything: true } });
+    const r = await fetch("https://vibethinking.me/search-facts.txt?v=2", { cf: { cacheTtl: 300, cacheEverything: true } });
     if (r.ok) FACTS = { text: (await r.text()).slice(0, 20000), at: Date.now() };
   } catch {}
   return FACTS.text;
@@ -111,7 +113,7 @@ async function search(request, env, url, h) {
   try {
     const r = await env.AI_SEARCH.get("site").chatCompletions({
       messages: [{ role: "system", content: SYSTEM + "\n\nFACT SHEET:\n" + (await facts()) }, { role: "user", content: q }],
-      ai_search_options: { retrieval: { max_num_results: 6 }, query_rewrite: { enabled: false } },
+      ai_search_options: { retrieval: { max_num_results: 4 }, query_rewrite: { enabled: false } },
     });
     const seen = new Set();
     const sources = (r.chunks || [])
