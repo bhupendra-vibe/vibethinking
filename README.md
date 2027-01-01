@@ -62,7 +62,7 @@ Paste it inside the same section.
 ### 2. Change the fields
 ```js
 {
-  slug: "gpt-6-astra",               // web address: vibethinking.me/models/gpt-6-astra/
+  slug: "gpt",                       // web address: vibethinking.me/models/gpt/
                                      // lowercase letters, numbers and dashes only; must be unique
   name: "GPT-6 Astra",               // display name
   company: "openai",                 // id from data/companies.js (see the list below)
@@ -89,7 +89,9 @@ Paste it inside the same section.
 ```
 Leave out any optional field you don't know (delete the whole line). The page hides it.
 
-**One entry per family.** Add a model family once (e.g. "Claude", "GPT-6", "Llama 4"), not each size. List its sizes or versions under `tiers`; the page shows them as a table. When a family gets a new version, update the existing entry instead of adding a new one. If you ever rename or merge an entry, add its old slug to `REDIRECTS` in `build.js` so old links keep working.
+**One entry per family.** Add a model family once (e.g. "Claude", "GPT", "Llama 4"), not each size. Frontier families are named without a generation number, so their page address never changes. List its sizes or versions under `tiers`; the page shows them as a table. When a family gets a new version, update the existing entry instead of adding a new one. If you ever rename or merge an entry, add its old slug to `REDIRECTS` in `build.js` so old links keep working.
+
+**History.** Each family can have a `history` list of past generations, written oldest first (the page shows them newest first): `{ date: "2026-09", name: "GPT-6", note: "One plain sentence." }`, plus `historySources` (`[label, url]` pairs) showing where the dates came from. When a new generation ships, move its versions into `tiers` and add one line to the end of `history`. Only add dates you can back up with a source.
 
 **Kind of model.** Every model has a *kind* (what it does) as well as a *type* (how open it is). Leaving `kind` out means `"llm"`, which is all the site covers today. When the site expands, add e.g. `kind: "voice",` to an entry. Available kinds: `llm`, `voice`, `speech-to-text`, `text-to-speech`, `image`, `video`. Only LLMs need a `context` field. Once a second kind exists, the directory automatically shows an "All kinds" filter. To add a brand-new kind, add one line to `KINDS` near the top of `build.js`.
 

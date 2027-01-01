@@ -207,11 +207,11 @@ function navMenus() {
     "/companies/": [["/companies/", "By company →"], ["/countries/", "By country →"], ...countries.map((c) => [`/countries/#${slug(c)}`, `${c} (${ctryCount[c]})`])],
     "/guides/": [...GUIDES.map((g) => [`/guides/${g.slug}/`, g.short]), ["/guides/glossary/", "Glossary of AI terms"], ["/guides/", "All guides →"]],
     "/compare/": [
-      ["/compare/?m=claude,gemini-4,gpt-6,grok-4", "The 4 frontier families"],
-      ["/compare/?m=deepseek-r1,qwen3-235b-a22b,kimi-k2", "Top Chinese open-weight models"],
-      ["/compare/?m=llama-4,deepseek-v3,mistral-small-3-1", "US vs China vs Europe (open-weight)"],
-      ["/compare/?m=phi-4,smollm3-3b,gpt-oss", "Small models for a laptop"],
-      ["/compare/?m=gpt-oss,olmo-2-32b", "Open-weight vs open-source"],
+      ["/compare/?m=claude,gemini,gpt,grok", "The 4 frontier families"],
+      ["/compare/?m=deepseek,qwen,kimi", "Top Chinese open-weight models"],
+      ["/compare/?m=llama,deepseek,mistral-small", "US vs China vs Europe (open-weight)"],
+      ["/compare/?m=phi,smollm,gpt-oss", "Small models for a laptop"],
+      ["/compare/?m=gpt-oss,olmo", "Open-weight vs open-source"],
       ["/compare/", "Build your own comparison →"],
     ],
     "/share/": [["/share/#share", "Share the site"], ["/share/#credit", "Credit us (copy a line)"], ["/share/#fix", "Report a correction"]],
@@ -268,7 +268,7 @@ function layout({ title, description, pathname, body, jsonld = [], current = "",
 <meta property="og:image:alt" content="VibeThinking: every major AI model, explained in plain English">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${SITE.url}/og.png">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V["style.css"]}">
@@ -403,10 +403,10 @@ const GUIDES = [
 <p>Mixture-of-experts (MoE) models are a special case. Only a few "experts" run for each token, so they are <i>fast</i>, but all of their weights still have to fit in memory.</p>
 <h2>What fits on what</h2>
 <div class="table-wrap"><table><thead><tr><th>Your hardware</th><th>Good fits</th></tr></thead><tbody>
-<tr><td>Any recent laptop (8–16 GB)</td><td><a href="/models/smollm3-3b/">SmolLM3 3B</a>, <a href="/models/gpt-oss/">gpt-oss-20b</a> (16 GB), small Qwen3 and Gemma 3 sizes</td></tr>
-<tr><td>Gaming GPU (24 GB) or Mac with 32 GB+</td><td><a href="/models/mistral-small-3-1/">Mistral Small 3.1</a>, <a href="/models/gemma-3-27b/">Gemma 3 27B</a>, <a href="/models/phi-4/">Phi-4</a></td></tr>
-<tr><td>Single 80 GB data-centre GPU</td><td><a href="/models/gpt-oss/">gpt-oss-120b</a>, <a href="/models/llama-4/">Llama 4 Scout</a> (quantised)</td></tr>
-<tr><td>Multi-GPU server</td><td><a href="/models/deepseek-r1/">DeepSeek-R1</a>, <a href="/models/kimi-k2/">Kimi K2</a>, <a href="/models/qwen3-235b-a22b/">Qwen3-235B</a></td></tr>
+<tr><td>Any recent laptop (8–16 GB)</td><td><a href="/models/smollm/">SmolLM3 3B</a>, <a href="/models/gpt-oss/">gpt-oss-20b</a> (16 GB), <a href="/models/gemma/">Gemma 4 E2B and E4B</a></td></tr>
+<tr><td>Gaming GPU (24 GB) or Mac with 32 GB+</td><td><a href="/models/gemma/">Gemma 4 26B and 31B</a> (quantised), <a href="/models/qwen/">Qwen4-35B-A3B</a> (quantised), <a href="/models/phi/">Phi-4</a></td></tr>
+<tr><td>Single 80 GB data-centre GPU</td><td><a href="/models/gpt-oss/">gpt-oss-120b</a>, <a href="/models/llama/">Llama 4 Scout</a> (quantised)</td></tr>
+<tr><td>Multi-GPU server</td><td><a href="/models/deepseek/">DeepSeek V4</a>, <a href="/models/glm/">GLM-5.4</a>, <a href="/models/mistral-small/">Mistral Small 4</a>; <a href="/models/kimi/">Kimi K3</a> needs a large cluster</td></tr>
 </tbody></table></div>
 <h2>Easiest tools to start with</h2>
 <ul>
@@ -430,11 +430,11 @@ const GUIDES = [
     body: () => `
 <p>There are hundreds of models and new ones every week. Instead of chasing leaderboards, work through these six questions.</p>
 <h2>1. How hard is the task?</h2>
-<p>Complex reasoning, long agentic tasks and tricky code favour the top tier of a frontier family: <a href="/models/claude/">Claude</a>, <a href="/models/gemini-4/">Gemini 4</a>, <a href="/models/gpt-6/">GPT-6</a> or <a href="/models/grok-4/">Grok 4</a>. Simple classification or extraction runs fine on the cheapest tier of those families, or on a small local open-weight model.</p>
+<p>Complex reasoning, long agentic tasks and tricky code favour the top tier of a frontier family: <a href="/models/claude/">Claude</a>, <a href="/models/gemini/">Gemini</a>, <a href="/models/gpt/">GPT</a> or <a href="/models/grok/">Grok</a>. Simple classification or extraction runs fine on the cheapest tier of those families, or on a small local open-weight model.</p>
 <h2>2. What's your budget at scale?</h2>
 <p>API prices are quoted per million tokens, and output tokens usually cost several times more than input. Multiply by your expected volume. At high volume, self-hosting an open-weight model can be cheaper.</p>
 <h2>3. How much text must it read at once?</h2>
-<p>The <b>context window</b> limits how much the model can take in at a time. Current Claude, Gemini 4 and GPT-6 models accept about 1M tokens; <a href="/models/llama-4/">Llama 4 Scout</a> advertises 10M.</p>
+<p>The <b>context window</b> limits how much the model can take in at a time. Current Claude, Gemini, GPT, DeepSeek and Qwen models accept about 1M tokens; <a href="/models/llama/">Llama 4 Scout</a> advertises 10M.</p>
 <h2>4. Can your data leave your servers?</h2>
 <p>If not, pick an open-weight or open-source model and run it in your own infrastructure.</p>
 <h2>5. What does the licence allow?</h2>
@@ -443,12 +443,12 @@ const GUIDES = [
 <p>Smaller models and mixture-of-experts designs respond faster. Reasoning ("thinking") models are slower but more accurate on hard problems.</p>
 <h2>Quick picks</h2>
 <div class="table-wrap"><table><thead><tr><th>Use case</th><th>Closed pick</th><th>Open pick</th></tr></thead><tbody>
-<tr><td>Coding agent</td><td>Top tier of any frontier family</td><td><a href="/models/kimi-k2/">Kimi K2</a>, <a href="/models/glm-4-5/">GLM-4.5</a></td></tr>
-<tr><td>Everyday assistant</td><td>Mid tier of any frontier family</td><td><a href="/models/qwen3-235b-a22b/">Qwen3-235B</a></td></tr>
-<tr><td>Video / audio input</td><td><a href="/models/gemini-4/">Gemini 4</a></td><td><a href="/models/gemma-3-27b/">Gemma 3</a> (images)</td></tr>
-<tr><td>On a laptop, offline</td><td>n/a</td><td><a href="/models/gpt-oss/">gpt-oss-20b</a>, <a href="/models/smollm3-3b/">SmolLM3</a></td></tr>
-<tr><td>High-volume, cheap</td><td>Cheapest tier of any frontier family</td><td><a href="/models/mistral-small-3-1/">Mistral Small 3.1</a></td></tr>
-<tr><td>Research / auditability</td><td>n/a</td><td><a href="/models/olmo-2-32b/">OLMo 2 32B</a></td></tr>
+<tr><td>Coding agent</td><td>Top tier of any frontier family</td><td><a href="/models/kimi/">Kimi K3</a>, <a href="/models/glm/">GLM-5.4</a></td></tr>
+<tr><td>Everyday assistant</td><td>Mid tier of any frontier family</td><td><a href="/models/deepseek/">DeepSeek V4-Flash</a>, <a href="/models/mistral-small/">Mistral Small 4</a></td></tr>
+<tr><td>Video / audio input</td><td><a href="/models/gemini/">Gemini</a></td><td><a href="/models/gemma/">Gemma 4</a> (images and video)</td></tr>
+<tr><td>On a laptop, offline</td><td>n/a</td><td><a href="/models/gpt-oss/">gpt-oss-20b</a>, <a href="/models/smollm/">SmolLM3</a>, <a href="/models/gemma/">Gemma 4 E4B</a></td></tr>
+<tr><td>High-volume, cheap</td><td>Cheapest tier of any frontier family</td><td><a href="/models/mistral-small/">Mistral Small 4</a>, <a href="/models/deepseek/">DeepSeek V4-Flash</a></td></tr>
+<tr><td>Research / auditability</td><td>n/a</td><td><a href="/models/olmo/">Olmo 3</a></td></tr>
 </tbody></table></div>`,
     faq: [
       ["What is the best AI model right now?", "It depends on the task. For hard reasoning and agentic coding, top frontier models from Anthropic, OpenAI and Google lead. For self-hosting, Qwen3, DeepSeek, Kimi K2 and gpt-oss are strong open-weight options."],
@@ -468,7 +468,7 @@ const KINDS_USED = Object.keys(KINDS).filter((k) => MODELS.some((m) => m.kind ==
 
 // ── Home ──
 // Best-known picks shown on the home page for kinds with more than 4 models.
-const HOME_PICKS = { "open-weight": ["llama-4", "deepseek-r1", "qwen3-235b-a22b", "gpt-oss"] };
+const HOME_PICKS = { "open-weight": ["deepseek", "gemma", "llama", "qwen"] };
 const count = (t) => MODELS.filter((m) => m.type === t).length;
 write("index.html", layout({
   title: SITE.name,
@@ -491,7 +491,7 @@ write("index.html", layout({
   const shown = all.length <= 4 ? all : HOME_PICKS[k].map((s) => all.find((m) => m.slug === s)).filter(Boolean);
   return `<div class="card type-card" data-type="${k}">${badge(k)}<h3><a href="/${t.slug}/">${t.long}</a></h3><p>${t.blurb}</p>
 <ul class="pick-list">${shown.map((m) => `<li><a href="/models/${m.slug}/">${esc(m.name)}</a> <span>${esc(m.developer)} ${countryTag(m)}</span></li>`).join("")}</ul>
-<p class="see-all"><a href="/${t.slug}/">${all.length <= 4 ? `See all ${all.length} compared` : `See all ${all.length}`} →</a></p></div>`;
+<p class="see-all"><a href="/${t.slug}/">See all →</a></p></div>`;
 }).join("")}</div>
 </section>
 <section class="block guides-strip"><h2>New to AI models? Start here</h2>
@@ -595,6 +595,7 @@ for (const m of MODELS) {
 <div class="layout"><article>
 <h2>What it's good for</h2><p>${(m.bestFor || []).map((b) => `<span class="chip">${esc(b)}</span>`).join("")}</p>
 ${m.tiers && m.tiers.length ? `<h2>Versions in this family</h2><div class="table-wrap"><table class="tiers"><thead><tr><th>Version</th><th>Best for</th><th>${m.type === "frontier" || m.type === "proprietary" ? "Price per 1M tokens (in / out)" : "Size and hardware"}</th></tr></thead><tbody>${m.tiers.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.for || "")}</td><td>${esc(x.detail || "")}</td></tr>`).join("")}</tbody></table></div>` : ""}
+${m.history && m.history.length ? `<h2>History</h2><ol class="history">${[...m.history].reverse().map((h, i) => `<li${i === 0 ? ' class="now"' : ""}><span class="h-date">${fmtDate(h.date)}</span><div><b>${esc(h.name)}</b><p>${esc(h.note)}</p></div></li>`).join("")}</ol>${m.historySources ? `<p class="muted small">Dates from: ${m.historySources.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="nofollow noopener">${esc(l)}</a>`).join(" · ")}</p>` : ""}` : ""}
 <h2>How to use it</h2><p>${(m.access || []).map((a) => `<span class="chip">${esc(a)}</span>`).join("")}</p>
 ${m.runLocal ? `<p><b>Running it yourself:</b> ${esc(m.runLocal)}</p>` : `<p class="muted">${esc(m.name)} is closed: it's available only through the services above, not as a download.</p>`}
 ${m.openArtifacts ? `<h2>What's released</h2><p>${m.openArtifacts.map((a) => `<span class="chip">✓ ${esc(a)}</span>`).join("")}</p>` : ""}
@@ -911,8 +912,8 @@ fs.writeFileSync(path.join(OUT, "sitemap.xml"),
 // Old model addresses → their family page, so shared links keep working.
 const REDIRECTS = {
   "claude-fable-5-2": "claude", "claude-opus-5-5": "claude", "claude-sonnet-5-5": "claude", "claude-haiku-5-5": "claude",
-  "gpt-5": "gpt-6", "gemini-3-pro": "gemini-4", "llama-4-maverick": "llama-4", "llama-4-scout": "llama-4",
-  "gpt-oss-120b": "gpt-oss", "gpt-oss-20b": "gpt-oss", "sarvam-105b": "sarvam", "sarvam-30b": "sarvam",
+  "gpt-5": "gpt", "gemini-3-pro": "gemini", "gpt-6": "gpt", "gemini-4": "gemini", "grok-4": "grok", "llama-4-maverick": "llama", "llama-4-scout": "llama",
+  "amazon-nova-pro": "amazon-nova", "mistral-medium-3": "mistral-medium", "llama-4": "llama", "deepseek-r1": "deepseek", "deepseek-v3": "deepseek", "qwen3-235b-a22b": "qwen", "kimi-k2": "kimi", "glm-4-5": "glm", "gemma-3-27b": "gemma", "mistral-small-3-1": "mistral-small", "phi-4": "phi", "olmo-2-32b": "olmo", "smollm3-3b": "smollm", "pythia-12b": "pythia", "gpt-oss-120b": "gpt-oss", "gpt-oss-20b": "gpt-oss", "sarvam-105b": "sarvam", "sarvam-30b": "sarvam",
 };
 fs.writeFileSync(path.join(OUT, "_redirects"), ["/glossary/ /guides/glossary/ 301", "/glossary /guides/glossary/ 301", ...Object.entries(REDIRECTS).map(([a, b]) => `/models/${a}/ /models/${b}/ 301\n/models/${a} /models/${b}/ 301`)].join("\n") + "\n");
 fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);

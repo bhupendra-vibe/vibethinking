@@ -81,7 +81,7 @@
   var cmp = document.getElementById("compare-out");
   if (cmp) {
     var sels = Array.from(document.querySelectorAll(".compare-pickers select"));
-    var p = new URLSearchParams(location.search), init = (p.get("m") || "gemini-4,gpt-oss,olmo-2-32b").split(",");
+    var p = new URLSearchParams(location.search), init = (p.get("m") || "gemini,gpt-oss,olmo").split(",").map(function (x) { return ({ "gpt-6": "gpt", "gemini-4": "gemini", "grok-4": "grok", "amazon-nova-pro": "amazon-nova", "mistral-medium-3": "mistral-medium", "llama-4": "llama", "deepseek-r1": "deepseek", "deepseek-v3": "deepseek", "qwen3-235b-a22b": "qwen", "kimi-k2": "kimi", "glm-4-5": "glm", "gemma-3-27b": "gemma", "mistral-small-3-1": "mistral-small", "phi-4": "phi", "olmo-2-32b": "olmo", "smollm3-3b": "smollm", "pythia-12b": "pythia" })[x] || x; });
     sels.forEach(function (s, i) {
       s.innerHTML = '<option value="">Choose a model…</option>' + M.map(function (m) {
         return '<option value="' + m.slug + '">' + esc(m.name) + " (" + esc(m.developer) + ")</option>";
