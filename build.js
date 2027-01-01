@@ -480,8 +480,7 @@ write("index.html", layout({
   <p class="eyebrow">AI model guide</p>
   <h1>Every major AI model,<br>explained in plain English.</h1>
   <p class="lede">Frontier, proprietary, open-weight or open-source? Compare specs, licences, context windows and prices, see who makes each model and where, and find the right one for your project in minutes.</p>
-  <div class="cta"><a class="btn primary" href="/models/">Browse all models</a><a class="btn" href="/guides/frontier-vs-open-weight-vs-open-source/">What do the labels mean?</a></div>
-  <div class="stats"><div><b>${MODELS.length}</b><span>models tracked</span></div><div><b>${new Set(MODELS.map((m) => m.company)).size}</b><span>companies</span></div><div><b>${new Set(MODELS.flatMap((m) => m.countryCode.split(" · "))).size}</b><span>countries</span></div></div>
+  <p class="hero-facts">${MODELS.length} models · ${new Set(MODELS.map((m) => m.company)).size} companies · ${new Set(MODELS.flatMap((m) => m.countryCode.split(" · "))).size} countries</p>
 </div></section>
 <div class="wrap">
 <section class="block"><h2>Four kinds of AI model</h2>
@@ -490,6 +489,7 @@ write("index.html", layout({
 ${Object.entries(TYPES).map(([k, t]) => `<section class="block"><div class="section-head"><h2>${t.long}</h2><a href="/${t.slug}/">See all ${t.label.toLowerCase()} →</a></div>
 <div class="grid three">${byReleased.filter((m) => m.type === k).slice(0, 3).map(modelCard).join("")}</div></section>`).join("")}
 <section class="block"><h2>Guides</h2><div class="grid three">${GUIDES.map((g) => `<a class="card" href="/guides/${g.slug}/"><span class="eyebrow">Guide</span><h3>${esc(g.short)}</h3><p>${esc(g.description)}</p></a>`).join("")}</div></section>
+<p class="home-share">Found this useful? <a href="/share/">Share it or credit us →</a></p>
 </div>`,
 }));
 
